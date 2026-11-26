@@ -1,4 +1,4 @@
-using supermarket_system.Components;
+using SupermarketSystem.Components;
 
 var builder = WebApplication.CreateBuilder(args);
 
