@@ -1,0 +1,88 @@
+@page "/login"
+@rendermode InteractiveServer
+
+<MudThemeProvider Theme="@SupermarketTheme.Default" />
+
+<MudContainer MaxWidth="MaxWidth.Small">
+    <MudStack AlignItems="AlignItems.Center" Justify="Justify.Center" style="height: 100vh;">
+        <MudCard Elevation="8">
+            <MudCardContent>
+                <MudStack Spacing="4">
+                    <MudStack AlignItems="AlignItems.Center" Spacing="2">
+                        <MudAvatar Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Large">
+                            <MudIcon Icon="@Icons.Material.Filled.LocalGroceryStore" Size="Size.Large" />
+                        </MudAvatar>
+                        <MudText Typo="Typo.h6">GreenBasket</MudText>
+                    </MudStack>
+
+                    <MudStack AlignItems="AlignItems.Center" Spacing="1">
+                        <MudText Typo="Typo.overline" Color="Color.Success">YOUR MARKET, YOUR WAY</MudText>
+                        <MudText Typo="Typo.h4">Welcome back</MudText>
+                        <MudText Typo="Typo.body2">Sign in to your account to continue.</MudText>
+                    </MudStack>
+
+                    <MudForm @ref="form">
+                        <MudStack Spacing="3">
+                            <MudTextField T="string" @bind-Value="email" Label="Email address"
+                                          Placeholder="you@example.com" Variant="Variant.Outlined" InputType="InputType.Email"
+                                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Email" Required="true"
+                                          FullWidth="true" />
+                            <MudTextField T="string" @bind-Value="password" Label="Password"
+                                          Placeholder="Enter your password" Variant="Variant.Outlined"
+                                          InputType="@(showPassword ? InputType.Text : InputType.Password)"
+                                          Adornment="Adornment.End"
+                                          AdornmentIcon="@(showPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
+                                          OnAdornmentClick="TogglePassword" Required="true" FullWidth="true" />
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                                <MudCheckBox T="bool" @bind-Value="rememberMe" Label="Keep me signed in"
+                                             Color="Color.Primary" />
+                                <MudButton Variant="Variant.Text" Color="Color.Success" Size="Size.Small"
+                                           OnClick="HandleForgotPassword">
+                                    Forgot password?
+                                </MudButton>
+                            </MudStack>
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
+                                       EndIcon="@Icons.Material.Filled.ArrowForward" OnClick="HandleSignIn">
+                                Sign in
+                            </MudButton>
+                            @if (!string.IsNullOrEmpty(statusMessage))
+                            {
+                                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
+                                    @statusMessage
+                                </MudAlert>
+                            }
+                        </MudStack>
+                    </MudForm>
+
+                    <MudDivider />
+                    
+                    <MudText Typo="Typo.caption" Align="Align.Center">
+                        Need an account? Ask your store administrator.
+                    </MudText>
+                </MudStack>
+            </MudCardContent>
+        </MudCard>
+    </MudStack>
+</MudContainer>
+
+@code {
+    private MudForm? form;
+    private string email = string.Empty;
+    private string password = string.Empty;
+    private bool rememberMe;
+    private bool showPassword;
+    private string? statusMessage;
+
+    private void TogglePassword() => showPassword = !showPassword;
+
+    private async Task HandleSignIn()
+    {
+        await form.ValidateAsync();
+        statusMessage = form.IsValid
+            ? "Sign-in is a UI preview and isn't connected yet."
+            : "Enter an email address and password to continue.";
+    }
+
+    private void HandleForgotPassword() =>
+        statusMessage = "Password reset isn't connected yet.";
+}
