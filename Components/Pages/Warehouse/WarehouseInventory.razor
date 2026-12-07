@@ -1,0 +1,18 @@
+@page "/warehouse/{warehouseId:int}/inventory"
+@using SupermarketSystem.Components.Shared
+@using SupermarketSystem.Entities
+@layout SupermarketSystem.Components.Layouts.Warehouse
+
+<Inventory Items="items" />
+
+@code {
+    [Parameter]
+    public int warehouseId { get; set; }
+
+    private readonly List<InventoryEntry> items =
+    [
+        new(new Item(1, 2.49m, "Apples"), 240),
+        new(new Item(2, 1.79m, "Bread"), 180),
+        new(new Item(3, 4.25m, "Milk"), 125)
+    ];
+}

@@ -1,0 +1,30 @@
+@using SupermarketSystem.Components.Shared
+
+<MudAppBar Elevation="1" Color="Color.Transparent">
+    <MudText Typo="Typo.h5" Class="ml-4">Inventory</MudText>
+    <MudSpacer />
+    <MudButton Variant="Variant.Outlined" Color="Color.Inherit" StartIcon="@Icons.Material.Filled.Add"
+               OnClick="ShowAddItemMessage" Size="Size.Small">
+        Request Items
+    </MudButton>
+</MudAppBar>
+
+<MudStack Spacing="4" Class="mt-4">
+    @if (showAddItemMessage)
+    {
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
+            Adding inventory items isn't connected yet.
+        </MudAlert>
+    }
+
+    <InventoryTable Items="Items" />
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<InventoryEntry> Items { get; set; } = [];
+
+    private bool showAddItemMessage;
+
+    private void ShowAddItemMessage() => showAddItemMessage = true;
+}

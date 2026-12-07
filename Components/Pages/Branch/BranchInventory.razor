@@ -1,0 +1,18 @@
+@page "/branch/{branchId:int}/inventory"
+@using SupermarketSystem.Components.Shared
+@using SupermarketSystem.Entities
+@layout SupermarketSystem.Components.Layouts.Branch
+
+<Inventory Items="items" />
+
+@code {
+    [Parameter]
+    public int branchId { get; set; }
+
+    private readonly List<InventoryEntry> items =
+    [
+        new(new Item(1, 2.49m, "Apples"), 34),
+        new(new Item(2, 1.79m, "Bread"), 18),
+        new(new Item(3, 4.25m, "Milk"), 12)
+    ];
+}

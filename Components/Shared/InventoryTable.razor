@@ -1,0 +1,26 @@
+@using SupermarketSystem.Components.Shared
+
+<MudStack Spacing="3" Class="mx-2">
+    <MudTable T="InventoryEntry" Items="@Items" Hover="true" Dense="true" Elevation="0">
+        <HeaderContent>
+            <MudTh>Name</MudTh>
+            <MudTh>Price</MudTh>
+            <MudTh>Quantity</MudTh>
+        </HeaderContent>
+
+        <RowTemplate Context="item">
+            <MudTd DataLabel="Name">@item.Item.Name</MudTd>
+            <MudTd DataLabel="Price">@item.Item.Price.ToString("C")</MudTd>
+            <MudTd DataLabel="Quantity">@item.Quantity</MudTd>
+        </RowTemplate>
+
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2">No inventory items found.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<InventoryEntry> Items { get; set; } = [];
+}
