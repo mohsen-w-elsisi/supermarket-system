@@ -1,0 +1,101 @@
+@using System.ComponentModel.DataAnnotations
+@using SupermarketSystem.Entities
+
+<EditForm Model="@model" OnValidSubmit="CreateEmployee">
+    <DataAnnotationsValidator />
+    <MudDialog>
+        <DialogContent>
+            <MudStack Spacing="3">
+                <MudTextField T="string" @bind-Value="model.Name" For="@(() => model.Name)" Label="Name"
+                              Variant="Variant.Outlined" Required="true" />
+                <MudNumericField T="decimal" @bind-Value="model.Salary" For="@(() => model.Salary)" Label="Salary"
+                                 Variant="Variant.Outlined" Min="0m" Required="true" />
+                <MudSelect T="EmployeeType?" @bind-Value="model.Type" For="@(() => model.Type)"
+                           Label="Employee type" Variant="Variant.Outlined" Required="true">
+                    <MudSelectItem T="EmployeeType?" Value="@((EmployeeType?)EmployeeType.DeliveryMan)">
+                        Delivery man
+                    </MudSelectItem>
+                    <MudSelectItem T="EmployeeType?" Value="@((EmployeeType?)EmployeeType.OtherStaff)">
+                        Other staff
+                    </MudSelectItem>
+                </MudSelect>
+                @if (model.Type == EmployeeType.DeliveryMan)
+                {
+                    <MudTextField T="string" @bind-Value="model.Vehicle" For="@(() => model.Vehicle)"
+                                  Label="Vehicle" Variant="Variant.Outlined" Required="true" />
+                }
+                <ValidationSummary />
+            </MudStack>
+        </DialogContent>
+        
+        <DialogActions>
+            <MudButton Variant="Variant.Text" OnClick="Cancel">Cancel</MudButton>
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">
+                Create employee
+            </MudButton>
+        </DialogActions>
+    </MudDialog>
+</EditForm>
+
+@code {
+    private enum EmployeeType
+    {
+        DeliveryMan,
+        OtherStaff
+    }
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public int LocationId { get; set; }
+
+    [Parameter, EditorRequired]
+    public EmploymentLocation EmploymentLocation { get; set; }
+
+    private readonly EmployeeFormModel model = new();
+
+    private void CreateEmployee() => MudDialog.Close(DialogResult.Ok(CreateEmployeeInstance()));
+
+    private void Cancel() => MudDialog.Cancel();
+
+    private Employee CreateEmployeeInstance()
+    {
+        var name = model.Name.Trim();
+
+        return model.Type switch
+        {
+            EmployeeType.DeliveryMan when !string.IsNullOrWhiteSpace(model.Vehicle) =>
+                new DeliveryMan(null, name, model.Salary, EmploymentLocation, LocationId, model.Vehicle.Trim()),
+            EmployeeType.OtherStaff =>
+                new Otherstaff(null, name, model.Salary, EmploymentLocation, LocationId),
+            _ => throw new InvalidOperationException("The employee form is not valid.")
+        };
+    }
+
+    private sealed class EmployeeFormModel : IValidatableObject
+    {
+        [Required]
+        [StringLength(50)]
+        public string Name { get; set; } = string.Empty;
+
+        [Range(typeof(decimal), "0", "79228162514264337593543950335")]
+        public decimal Salary { get; set; }
+
+        [Required]
+        public EmployeeType? Type { get; set; }
+
+        [StringLength(50)]
+        public string? Vehicle { get; set; }
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (Type == EmployeeType.DeliveryMan && string.IsNullOrWhiteSpace(Vehicle))
+            {
+                yield return new ValidationResult(
+                    "A vehicle is required for delivery employees.",
+                    [nameof(Vehicle)]);
+            }
+        }
+    }
+}

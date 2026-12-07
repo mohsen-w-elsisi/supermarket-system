@@ -1,9 +1,9 @@
 @page "/branch/{branchId:int}/inventory"
-@using SupermarketSystem.Components.Shared
+@using SupermarketSystem.Components.Shared.Inventory
 @using SupermarketSystem.Entities
 @layout SupermarketSystem.Components.Layouts.Branch
 
-<Inventory Items="items" />
+<InventoryView Items="items" />
 
 @code {
     [Parameter]

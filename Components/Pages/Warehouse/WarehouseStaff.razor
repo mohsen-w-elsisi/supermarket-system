@@ -1,18 +1,23 @@
 @page "/warehouse/{warehouseId:int}/staff"
-@using SupermarketSystem.Components.Shared
+@using SupermarketSystem.Components.Shared.Staff
 @using SupermarketSystem.Entities
 @layout SupermarketSystem.Components.Layouts.Warehouse
 
-<StaffView Employees="employees" />
+<StaffView Employees="employees" LocationId="warehouseId" EmploymentLocation="EmploymentLocation.Warehouse" />
 
 @code {
     [Parameter]
     public int warehouseId { get; set; }
 
-    private readonly List<Employee> employees =
-    [
-        new Manager(1, "Alex Morgan", 72000m, 1, 1),
-        new DeliveryMan(2, "Taylor Kim", 51000m, 1, 1, "Delivery van"),
-        new Otherstaff(3, "Jordan Lee", 48500m, 1, 1)
-    ];
+    private readonly List<Employee> employees = [];
+
+    protected override void OnInitialized()
+    {
+        employees.AddRange(
+        [
+            new Manager(1, "Alex Morgan", 72000m, EmploymentLocation.Warehouse, warehouseId),
+            new DeliveryMan(2, "Taylor Kim", 51000m, EmploymentLocation.Warehouse, warehouseId, "Delivery van"),
+            new Otherstaff(3, "Jordan Lee", 48500m, EmploymentLocation.Warehouse, warehouseId)
+        ]);
+    }
 }

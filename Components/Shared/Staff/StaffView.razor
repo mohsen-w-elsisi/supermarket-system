@@ -1,0 +1,63 @@
+@using SupermarketSystem.Entities
+@inject IDialogService DialogService
+
+<MudAppBar Elevation="1" Color="Color.Transparent">
+    <MudText Typo="Typo.h5" Class="ml-4">Staff</MudText>
+    <MudSpacer />
+    <MudButton Variant="Variant.Outlined" Color="Color.Inherit" StartIcon="@Icons.Material.Filled.Add"
+               OnClick="ShowAddEmployeeDialog" Size="Size.Small">
+        Add Employee
+    </MudButton>
+</MudAppBar>
+
+<MudStack Spacing="4" Class="mt-4 px-2">
+
+    @if (!string.IsNullOrEmpty(statusMessage))
+    {
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
+            @statusMessage
+        </MudAlert>
+    }
+
+    <MudCard>
+        <MudCardContent>
+            <MudText Typo="Typo.h6">
+                Total Payroll:
+            </MudText>
+            <MudText>
+                $0.00
+            </MudText>
+        </MudCardContent>
+    </MudCard>
+
+    <StaffTable Employees="Employees" />
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Employee> Employees { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public int LocationId { get; set; }
+
+    [Parameter, EditorRequired]
+    public EmploymentLocation EmploymentLocation { get; set; }
+
+    private string? statusMessage;
+
+    private async Task ShowAddEmployeeDialog()
+    {
+        var parameters = new DialogParameters
+        {
+            [nameof(AddEmployeeDialog.LocationId)] = LocationId,
+            [nameof(AddEmployeeDialog.EmploymentLocation)] = EmploymentLocation
+        };
+        var dialog = await DialogService.ShowAsync<AddEmployeeDialog>("Add employee", parameters);
+        var result = await dialog.Result;
+
+        if (result is { Canceled: false, Data: Employee employee })
+        {
+            statusMessage = $"Employee form created {employee.Name}. Saving isn't connected yet.";
+        }
+    }
+}
