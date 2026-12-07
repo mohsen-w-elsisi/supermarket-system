@@ -1,0 +1,53 @@
+@using Microsoft.AspNetCore.Components.Web
+@using SupermarketSystem.Entities
+
+<MudTd DataLabel="Name" PreventContextMenuDefault="true" @oncontextmenu="OpenOptions">
+    @Employee.Name
+</MudTd>
+
+<MudTd DataLabel="Type" PreventContextMenuDefault="true" @oncontextmenu="OpenOptions">
+    @GetEmployeeType(Employee)
+</MudTd>
+
+<MudTd DataLabel="Salary" PreventContextMenuDefault="true" @oncontextmenu="OpenOptions">
+    @Employee.Salary.ToString("C")
+</MudTd>
+
+<MudTd DataLabel="Options" PreventContextMenuDefault="true" @oncontextmenu="OpenOptions">
+    <MudMenu @ref="optionsMenu" Icon="@Icons.Material.Filled.MoreVert" Color="Color.Default" Size="Size.Small">
+        <MudMenuItem OnClick="@(() => OnAssignBonus.InvokeAsync(Employee))" Label="Assign bonus"
+                     Icon="@Icons.Material.Filled.Add" />
+        <MudMenuItem OnClick="@(() => OnDismiss.InvokeAsync(Employee))" Label="Dismiss"
+                     Icon="@Icons.Material.Filled.Delete" />
+    </MudMenu>
+</MudTd>
+
+@code {
+    [Parameter, EditorRequired]
+    public Employee Employee { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback<Employee> OnAssignBonus { get; set; }
+
+    [Parameter]
+    public EventCallback<Employee> OnDismiss { get; set; }
+
+    private MudMenu? optionsMenu;
+
+    private async Task OpenOptions(MouseEventArgs args)
+    {
+        if (optionsMenu is not null)
+        {
+            await optionsMenu.OpenMenuAsync(args);
+        }
+    }
+
+    private static string GetEmployeeType(Employee employee) =>
+        employee switch
+        {
+            Manager => "Manager",
+            DeliveryMan => "Delivery man",
+            Otherstaff => "Other staff",
+            _ => "Employee"
+        };
+}

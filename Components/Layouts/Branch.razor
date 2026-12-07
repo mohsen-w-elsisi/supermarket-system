@@ -1,0 +1,45 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+@layout Base
+
+<MudLayout>
+    <MudDrawer Open="true" Variant="DrawerVariant.Persistent" Elevation="1" Color="Color.Primary">
+        <MudNavMenu>
+            <MudNavLink Href="@GetBranchUrl("overview")" Icon="@Icons.Material.Filled.Dashboard"
+                        Match="NavLinkMatch.All">
+                Overview
+            </MudNavLink>
+            <MudNavLink Href="@GetBranchUrl("stock")" Icon="@Icons.Material.Filled.Inventory2">
+                Stock
+            </MudNavLink>
+            <MudNavLink Href="@GetBranchUrl("staff")" Icon="@Icons.Material.Filled.People">
+                Staff
+            </MudNavLink>
+            <MudNavLink Href="@GetBranchUrl("orders-receipts")" Icon="@Icons.Material.Filled.ReceiptLong">
+                Orders &amp; Receipts
+            </MudNavLink>
+            <MudNavLink Href="@GetBranchUrl("discounts")" Icon="@Icons.Material.Filled.LocalOffer">
+                Discounts
+            </MudNavLink>
+        </MudNavMenu>
+    </MudDrawer>
+
+    <MudMainContent>
+        @Body
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private string GetBranchUrl(string section)
+    {
+        var segments = new Uri(Navigation.Uri).AbsolutePath
+            .Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+        if (segments.Length < 2 || !int.TryParse(segments[1], out var branchId))
+        {
+            throw new InvalidOperationException("The Branch layout requires a branch ID in the current URL.");
+        }
+
+        return $"/branch/{branchId}/{section}";
+    }
+}

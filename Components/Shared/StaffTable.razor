@@ -1,0 +1,40 @@
+@using SupermarketSystem.Entities
+
+<MudStack Spacing="3" Class="mx-2">
+    @if (!string.IsNullOrEmpty(statusMessage))
+    {
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
+            @statusMessage
+        </MudAlert>
+    }
+
+    <MudTable T="Employee" Items="@Employees" Hover="true" Dense="true" Elevation="0">
+        <HeaderContent>
+            <MudTh>Name</MudTh>
+            <MudTh>Type</MudTh>
+            <MudTh>Salary</MudTh>
+            <MudTh>Options</MudTh>
+        </HeaderContent>
+
+        <RowTemplate Context="employee">
+            <StaffTableRow Employee="employee" OnAssignBonus="AssignBonus" OnDismiss="Dismiss" />
+        </RowTemplate>
+            
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2">No employees found.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Employee> Employees { get; set; } = [];
+
+    private string? statusMessage;
+
+    private void AssignBonus(Employee employee) =>
+        statusMessage = $"Assign bonus for {employee.Name} isn't connected yet.";
+
+    private void Dismiss(Employee employee) =>
+        statusMessage = $"Dismissal for {employee.Name} isn't connected yet.";
+}

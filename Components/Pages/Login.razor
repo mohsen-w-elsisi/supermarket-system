@@ -1,7 +1,4 @@
 @page "/login"
-@rendermode InteractiveServer
-
-<MudThemeProvider Theme="@SupermarketTheme.Default" />
 
 <MudContainer MaxWidth="MaxWidth.Small">
     <MudStack AlignItems="AlignItems.Center" Justify="Justify.Center" style="height: 100vh;">
@@ -77,6 +74,8 @@
 
     private async Task HandleSignIn()
     {
+        if (form is null)
+            throw new Exception("Form reference is null. Ensure the form is rendered before calling HandleSignIn.");
         await form.ValidateAsync();
         statusMessage = form.IsValid
             ? "Sign-in is a UI preview and isn't connected yet."

@@ -1,0 +1,42 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+@layout Base
+
+<MudLayout>
+    <MudDrawer Open="true" Variant="DrawerVariant.Persistent" Elevation="1" Color="Color.Primary">
+        <MudNavMenu>
+            <MudNavLink Href="@GetWarehouseUrl("overview")" Icon="@Icons.Material.Filled.Dashboard"
+                        Match="NavLinkMatch.All">
+                Overview
+            </MudNavLink>
+            <MudNavLink Href="@GetWarehouseUrl("stock")" Icon="@Icons.Material.Filled.Inventory2">
+                Stock
+            </MudNavLink>
+            <MudNavLink Href="@GetWarehouseUrl("staff")" Icon="@Icons.Material.Filled.People">
+                Staff
+            </MudNavLink>
+            <MudNavLink Href="@GetWarehouseUrl("requests")" Icon="@Icons.Material.Filled.Receipt">
+                Requests
+            </MudNavLink>
+        </MudNavMenu>
+    </MudDrawer>
+
+    <MudMainContent>
+        @Body
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private string GetWarehouseUrl(string section)
+    {
+        var segments = new Uri(Navigation.Uri).AbsolutePath
+            .Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+        if (segments.Length < 2 || !int.TryParse(segments[1], out var warehouseId))
+        {
+            throw new InvalidOperationException("The Warehouse layout requires a warehouse ID in the current URL.");
+        }
+
+        return $"/warehouse/{warehouseId}/{section}";
+    }
+}

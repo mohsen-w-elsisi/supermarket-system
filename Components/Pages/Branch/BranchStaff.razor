@@ -1,0 +1,18 @@
+@page "/branch/{branchId:int}/staff"
+@using SupermarketSystem.Components.Shared
+@using SupermarketSystem.Entities
+@layout SupermarketSystem.Components.Layouts.Branch
+
+<StaffView Employees="employees" />
+
+@code {
+    [Parameter]
+    public int branchId { get; set; }
+
+    private readonly List<Employee> employees =
+    [
+        new Manager(1, "Alex Morgan", 72000m, 1, 1),
+        new DeliveryMan(2, "Taylor Kim", 51000m, 1, 1, "Delivery van"),
+        new Otherstaff(3, "Jordan Lee", 48500m, 1, 1)
+    ];
+}

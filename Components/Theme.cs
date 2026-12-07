@@ -10,7 +10,8 @@ internal static class SupermarketTheme
         {
             Primary = "#294d3a",
             Secondary = "#7d9a64",
-            Success = "#62844e"
+            Success = "#62844e",
+            Surface = "#f5f5f5"
         },
         LayoutProperties = new LayoutProperties
         {
