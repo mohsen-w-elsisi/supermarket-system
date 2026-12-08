@@ -12,6 +12,10 @@
       "env": {
         "MUDBLAZOR_VERSION": "9.14.0"
       }
+    },
+    "ASPNET MCP": {
+      "url": "https://learn.microsoft.com/api/mcp",
+      "type": "http"
     }
   }
 }

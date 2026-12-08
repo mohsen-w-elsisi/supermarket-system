@@ -1,0 +1,179 @@
+@using SupermarketSystem.Entities
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <MudNumericField T="decimal" @bind-Value="discountPercentage"
+                             Label="Discount percentage"
+                             Variant="Variant.Outlined"
+                             Min="1m"
+                             Max="100m"
+                             Step="1m"
+                             Adornment="Adornment.End"
+                             AdornmentText="%"
+                             Immediate="true"
+                             Required="true" />
+
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                <MudAutocomplete T="Item"
+                                 Value="@selectedItem"
+                                 ValueChanged="OnItemSelected"
+                                 Text="@searchText"
+                                 TextChanged="OnSearchTextChanged"
+                                 SearchFunc="SearchAvailableItems"
+                                 ToStringFunc="@(item => item?.Name ?? string.Empty)"
+                                 Label="Add an item"
+                                 Placeholder="Start typing an item name"
+                                 Clearable="true"
+                                 CoerceText="false"
+                                 ResetValueOnEmptyText="true"
+                                 Class="flex-grow-1" />
+                <MudIconButton Icon="@Icons.Material.Filled.Add"
+                               Color="Color.Primary"
+                               aria-label="Add item"
+                               Disabled="@(!CanAddTypedItem)"
+                               OnClick="AddTypedItem" />
+            </MudStack>
+
+            <MudTable T="Item" Items="@selectedItems" Dense="true" Hover="true"
+                      FixedHeader="true" Height="240px" Elevation="0">
+                <HeaderContent>
+                    <MudTh>Item</MudTh>
+                    <MudTh>Old Price</MudTh>
+                    <MudTh>New Price</MudTh>
+                    <MudTh>Remove</MudTh>
+                </HeaderContent>
+                <RowTemplate Context="item">
+                    <MudTd DataLabel="Item">@item.Name</MudTd>
+                    <MudTd DataLabel="Old Price">$@item.Price.ToString("N2")</MudTd>
+                    <MudTd DataLabel="New Price">$@GetNewPrice(item).ToString("N2")</MudTd>
+                    <MudTd DataLabel="Remove">
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                       Color="Color.Error"
+                                       aria-label="@($"Remove {item.Name}")"
+                                       OnClick="@(() => RemoveItem(item))" />
+                    </MudTd>
+                </RowTemplate>
+                <NoRecordsContent>
+                    <MudText Typo="Typo.body2">No items added yet.</MudText>
+                </NoRecordsContent>
+            </MudTable>
+        </MudStack>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="Cancel">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                   Disabled="@(!CanSave)" OnClick="Save">
+            @(IsEdit ? "Save changes" : "Create discount")
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Item> AvailableItems { get; set; } = [];
+
+    [Parameter]
+    public IReadOnlyList<Item> InitialItems { get; set; } = [];
+
+    [Parameter]
+    public decimal InitialDiscountPercentage { get; set; } = 10m;
+
+    [Parameter]
+    public bool IsEdit { get; set; }
+
+    private readonly List<Item> selectedItems = [];
+    private decimal discountPercentage;
+    private Item? selectedItem;
+    private string searchText = string.Empty;
+
+    private bool CanSave =>
+        discountPercentage is > 0m and <= 100m && selectedItems.Count > 0;
+
+    private bool CanAddTypedItem =>
+        FindExactItem(searchText) is { } item && !ContainsItem(item);
+
+    protected override void OnInitialized()
+    {
+        discountPercentage = InitialDiscountPercentage;
+        selectedItems.AddRange(InitialItems);
+    }
+
+    private Task<IEnumerable<Item>> SearchAvailableItems(string? value, CancellationToken cancellationToken)
+    {
+        IEnumerable<Item> matches = AvailableItems.Where(item =>
+            !ContainsItem(item) &&
+            (string.IsNullOrWhiteSpace(value) ||
+             item.Name.Contains(value.Trim(), StringComparison.OrdinalIgnoreCase)));
+
+        return Task.FromResult(matches);
+    }
+
+    private Task OnSearchTextChanged(string? value)
+    {
+        searchText = value ?? string.Empty;
+        return Task.CompletedTask;
+    }
+
+    private Task OnItemSelected(Item? item)
+    {
+        selectedItem = item;
+        if (item is not null)
+        {
+            AddItem(item);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private void AddTypedItem()
+    {
+        var item = selectedItem ?? FindExactItem(searchText);
+        if (item is not null)
+        {
+            AddItem(item);
+        }
+    }
+
+    private void AddItem(Item item)
+    {
+        if (!ContainsItem(item))
+        {
+            selectedItems.Add(item);
+        }
+
+        selectedItem = null;
+        searchText = string.Empty;
+    }
+
+    private Item? FindExactItem(string value)
+    {
+        var name = value.Trim();
+        return name.Length == 0
+            ? null
+            : AvailableItems.FirstOrDefault(item =>
+                string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private bool ContainsItem(Item item) =>
+        selectedItems.Any(selected => selected.Id == item.Id);
+
+    private decimal GetNewPrice(Item item) =>
+        decimal.Round(item.Price * (100m - discountPercentage) / 100m, 2, MidpointRounding.AwayFromZero);
+
+    private void RemoveItem(Item item) =>
+        selectedItems.RemoveAll(selected => selected.Id == item.Id);
+
+    private void Save()
+    {
+        if (CanSave)
+        {
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

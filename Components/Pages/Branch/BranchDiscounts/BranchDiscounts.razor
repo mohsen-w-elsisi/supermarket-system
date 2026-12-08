@@ -1,0 +1,109 @@
+@page "/branch/{branchId:int}/discounts"
+@using SupermarketSystem.Entities
+@inject IDialogService DialogService
+@layout SupermarketSystem.Components.Layouts.Branch
+
+<MudAppBar Elevation="1" Color="Color.Transparent">
+    <MudText Typo="Typo.h5" Class="ml-4">Discounts</MudText>
+    <MudSpacer />
+    <MudButton Variant="Variant.Outlined" Color="Color.Inherit" StartIcon="@Icons.Material.Filled.Add"
+               OnClick="CreateDiscount" Size="Size.Small">
+        Create Discount
+    </MudButton>
+</MudAppBar>
+
+<MudStack Spacing="4" Class="mt-4 px-2">
+    @if (!string.IsNullOrEmpty(statusMessage))
+    {
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
+            @statusMessage
+        </MudAlert>
+    }
+
+    <MudText Typo="Typo.h6">Active Discounts</MudText>
+    <MudTable T="DiscountSummary" Items="@BranchDiscountsViewData.ActiveDiscounts" Hover="true">
+        <HeaderContent>
+            <MudTh>ID</MudTh>
+            <MudTh>Start Date</MudTh>
+            <MudTh>End Date</MudTh>
+            <MudTh>Discount</MudTh>
+            <MudTh>Number of Items</MudTh>
+            <MudTh>Times Used</MudTh>
+            <MudTh>Options</MudTh>
+        </HeaderContent>
+
+        <RowTemplate Context="summary">
+            <MudTd DataLabel="ID">@summary.Discount.Id</MudTd>
+            <MudTd DataLabel="Start Date">@summary.Discount.StartDate.ToString("d")</MudTd>
+            <MudTd DataLabel="End Date">@summary.Discount.EndDate.ToString("d")</MudTd>
+            <MudTd DataLabel="Discount">@summary.Discount.Amount.ToString("0.#")%</MudTd>
+            <MudTd DataLabel="Number of Items">@summary.ItemCount</MudTd>
+            <MudTd DataLabel="Times Used">@summary.TimesUsed</MudTd>
+            <MudTd DataLabel="Options">
+                <MudMenu Icon="@Icons.Material.Filled.MoreVert" Color="Color.Default" Size="Size.Small">
+                    <MudMenuItem OnClick="@(() => ShowTerminateMessage(summary))" Label="Terminate discount early"
+                                 Icon="@Icons.Material.Filled.Cancel" />
+                    <MudMenuItem OnClick="@(() => EditDiscount(summary))" Label="Edit discount"
+                                 Icon="@Icons.Material.Filled.Edit" />
+                </MudMenu>
+            </MudTd>
+        </RowTemplate>
+
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2">No active discounts found.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+
+    <MudText Typo="Typo.h6">Discounted Items</MudText>
+    <MudTable T="DiscountedItem" Items="@BranchDiscountsViewData.DiscountedItems" Hover Dense>
+        <HeaderContent>
+            <MudTh>Item Name</MudTh>
+            <MudTh>Discount</MudTh>
+            <MudTh>Old Price</MudTh>
+            <MudTh>New Price</MudTh>
+            <MudTh>Stock Remaining</MudTh>
+        </HeaderContent>
+
+        <RowTemplate Context="item">
+            <MudTd DataLabel="Item Name">@item.Item.Name</MudTd>
+            <MudTd DataLabel="Discount">@item.DiscountPercentage.ToString("0.#")%</MudTd>
+            <MudTd DataLabel="Old Price">$@item.Item.Price.ToString("N2")</MudTd>
+            <MudTd DataLabel="New Price">$@item.DiscountedPrice.ToString("N2")</MudTd>
+            <MudTd DataLabel="Stock Remaining">@item.StockRemaining</MudTd>
+        </RowTemplate>
+
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2">No discounted items found.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudStack>
+
+@code {
+    [Parameter]
+    public int branchId { get; set; }
+
+    private string? statusMessage;
+
+    private async Task CreateDiscount() =>
+        await ShowDiscountEditor();
+
+    private void ShowTerminateMessage(DiscountSummary summary) =>
+        statusMessage = $"Terminating discount #{summary.Discount.Id} early isn't connected yet.";
+
+    private async Task EditDiscount(DiscountSummary summary) =>
+        await ShowDiscountEditor(summary);
+
+    private async Task ShowDiscountEditor(DiscountSummary? summary = null)
+    {
+        var isEdit = summary is not null;
+        var parameters = new DialogParameters
+        {
+            [nameof(DiscountEditDialog.AvailableItems)] = BranchDiscountsViewData.AvailableItems,
+            [nameof(DiscountEditDialog.InitialItems)] = summary?.Items ?? Array.Empty<Item>(),
+            [nameof(DiscountEditDialog.InitialDiscountPercentage)] = summary?.Discount.Amount ?? 10m,
+            [nameof(DiscountEditDialog.IsEdit)] = isEdit
+        };
+        var title = isEdit ? $"Edit discount #{summary!.Discount.Id}" : "Create discount";
+        await DialogService.ShowAsync<DiscountEditDialog>(title, parameters);
+    }
+}
