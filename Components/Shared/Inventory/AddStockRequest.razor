@@ -1,0 +1,63 @@
+@using SupermarketSystem.Entities
+@using SupermarketSystem.Components.Shared.Inventory
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <StockRequestItems AvailableItems="@AvailableItems" Contents="@contents"
+                               ContentsChanged="OnContentsChanged" />
+        </MudStack>
+    </DialogContent>
+    
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="Cancel">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateStockRequest"
+                   Disabled="@(contents.Count == 0 || contents.Any(item => item.Quantity < 1))">
+            Create request
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public int LocationId { get; set; }
+
+    [Parameter, EditorRequired]
+    public EmploymentLocation LocationType { get; set; }
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Item> AvailableItems { get; set; } = [];
+
+    private List<QuantisedItem> contents = [];
+
+    private Task OnContentsChanged(IReadOnlyList<QuantisedItem> updatedContents)
+    {
+        contents = updatedContents.ToList();
+        return Task.CompletedTask;
+    }
+
+    private void CreateStockRequest()
+    {
+        if (contents.Count == 0 || contents.Any(item => item.Quantity < 1))
+        {
+            return;
+        }
+
+        var dateCreated = DateTime.UtcNow;
+        StockRequest request = LocationType switch
+        {
+            EmploymentLocation.Branch =>
+                new InternalStockRequest(null, StockRequestStatus.PendingCommitment, dateCreated, null, LocationId, null),
+            EmploymentLocation.Warehouse =>
+                new ExternalStockRequest(null, StockRequestStatus.PendingCommitment, dateCreated, null, LocationId, null),
+            _ => throw new InvalidOperationException("The employment location is not valid.")
+        };
+
+        MudDialog.Close(DialogResult.Ok(new StockRequestWithContents<StockRequest>(request, contents)));
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

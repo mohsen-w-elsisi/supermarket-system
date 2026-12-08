@@ -1,19 +1,21 @@
 @using SupermarketSystem.Components.Shared
+@using SupermarketSystem.Entities
+@inject IDialogService DialogService
 
 <MudAppBar Elevation="1" Color="Color.Transparent">
     <MudText Typo="Typo.h5" Class="ml-4">Inventory</MudText>
     <MudSpacer />
     <MudButton Variant="Variant.Outlined" Color="Color.Inherit" StartIcon="@Icons.Material.Filled.Add"
-               OnClick="ShowAddItemMessage" Size="Size.Small">
+               OnClick="ShowAddStockRequestDialog" Size="Size.Small">
         Request Items
     </MudButton>
 </MudAppBar>
 
 <MudStack Spacing="4" Class="mt-4">
-    @if (showAddItemMessage)
+    @if (!string.IsNullOrEmpty(statusMessage))
     {
         <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
-            Adding inventory items isn't connected yet.
+            @statusMessage
         </MudAlert>
     }
 
@@ -22,9 +24,33 @@
 
 @code {
     [Parameter, EditorRequired]
-    public IReadOnlyList<InventoryEntry> Items { get; set; } = [];
+    public IReadOnlyList<QuantisedItem> Items { get; set; } = [];
 
-    private bool showAddItemMessage;
+    [Parameter, EditorRequired]
+    public int LocationId { get; set; }
 
-    private void ShowAddItemMessage() => showAddItemMessage = true;
+    [Parameter, EditorRequired]
+    public EmploymentLocation EmploymentLocation { get; set; }
+
+    private string? statusMessage;
+
+    private async Task ShowAddStockRequestDialog()
+    {
+        Console.WriteLine($"Available items: {Items.Count}");
+        
+        var parameters = new DialogParameters
+        {
+            [nameof(AddStockRequest.LocationId)] = LocationId,
+            [nameof(AddStockRequest.LocationType)] = EmploymentLocation,
+            [nameof(AddStockRequest.AvailableItems)] = Items.Select(item => item.Item).DistinctBy(item => item.Id).ToArray()
+        };
+
+        var dialog = await DialogService.ShowAsync<AddStockRequest>("Request items", parameters);
+        var result = await dialog.Result;
+
+        if (result is { Canceled: false, Data: StockRequestWithContents<StockRequest> request })
+        {
+            statusMessage = $"Created {request.Request.Status} {request.Request.GetType().Name} with {request.Contents.Count} contents. Saving isn't connected yet.";
+        }
+    }
 }

@@ -1,7 +1,7 @@
-@using SupermarketSystem.Components.Shared
+@using SupermarketSystem.Entities
 
 <MudStack Spacing="3" Class="mx-2">
-    <MudTable T="InventoryEntry" Items="@Items" Hover="true" Dense="true" Elevation="0">
+    <MudTable T="QuantisedItem" Items="@Items" Hover="true" Dense="true" Elevation="0">
         <HeaderContent>
             <MudTh>Name</MudTh>
             <MudTh>Price</MudTh>
@@ -22,5 +22,5 @@
 
 @code {
     [Parameter, EditorRequired]
-    public IReadOnlyList<InventoryEntry> Items { get; set; } = [];
+    public IReadOnlyList<QuantisedItem> Items { get; set; } = [];
 }

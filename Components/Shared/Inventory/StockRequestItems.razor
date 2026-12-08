@@ -1,0 +1,128 @@
+@using SupermarketSystem.Entities
+
+<MudStack Spacing="2">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+        <MudAutocomplete T="Item" Value="@selectedItem" ValueChanged="OnItemSelected" Text="@searchText"
+                         TextChanged="OnSearchTextChanged" SearchFunc="SearchAvailableItems"
+                         ToStringFunc="@(item => item?.Name ?? string.Empty)" Label="Add an item"
+                         Placeholder="Start typing an item name" Clearable="true" CoerceText="false" ResetValueOnEmptyText="true"
+                         Class="flex-grow-1" />
+
+        <MudIconButton Icon="@Icons.Material.Filled.Add" Color="Color.Primary" aria-label="Add item"
+                       Disabled="@(!CanAddTypedItem)" OnClick="AddTypedItem" />
+    </MudStack>
+
+    <MudTable T="QuantisedItem" Items="@Contents" Dense="true" Hover="true" FixedHeader="true" Height="240px"
+              Elevation="0">
+        <HeaderContent>
+            <MudTh>Item</MudTh>
+            <MudTh>Quantity</MudTh>
+            <MudTh>Remove</MudTh>
+        </HeaderContent>
+        
+        <RowTemplate Context="requestedItem">
+            <MudTd DataLabel="Item">@requestedItem.Item.Name</MudTd>
+            <MudTd DataLabel="Quantity">
+                <MudNumericField T="int" Value="@requestedItem.Quantity"
+                                 ValueChanged="@(quantity => UpdateQuantity(requestedItem, quantity))" Min="1" Immediate="true" />
+            </MudTd>
+            <MudTd DataLabel="Remove">
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" aria-label="Remove item"
+                               OnClick="@(() => removeItem(requestedItem))" />
+            </MudTd>
+        </RowTemplate>
+
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2">No items added yet.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Item> AvailableItems { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<QuantisedItem> Contents { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<IReadOnlyList<QuantisedItem>> ContentsChanged { get; set; }
+
+    private Item? selectedItem;
+    private string searchText = string.Empty;
+
+    private bool CanAddTypedItem =>
+        FindExactItem(searchText) is { } item && !Contents.Any(content => content.Item.Id == item.Id);
+
+    private Task<IEnumerable<Item>> SearchAvailableItems(string value, CancellationToken cancellationToken)
+    {
+        IEnumerable<Item> matches = AvailableItems.Where(item =>
+            !Contents.Any(content => content.Item.Id == item.Id) &&
+            (string.IsNullOrWhiteSpace(value) ||
+             item.Name.Contains(value.Trim(), StringComparison.OrdinalIgnoreCase)));
+
+        return Task.FromResult(matches);
+    }
+
+    private Task OnSearchTextChanged(string? value)
+    {
+        searchText = value ?? string.Empty;
+        return Task.CompletedTask;
+    }
+
+    private async Task OnItemSelected(Item? item)
+    {
+        selectedItem = item;
+        if (item is not null)
+        {
+            await AddItem(item);
+        }
+    }
+
+    private async Task AddTypedItem()
+    {
+        var item = selectedItem ?? FindExactItem(searchText);
+        if (item is not null)
+        {
+            await AddItem(item);
+        }
+    }
+
+    private Item? FindExactItem(string value)
+    {
+        var name = value.Trim();
+        return name.Length == 0
+            ? null
+            : AvailableItems.FirstOrDefault(item =>
+                string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private async Task AddItem(Item item)
+    {
+        if (!Contents.Any(content => content.Item.Id == item.Id))
+        {
+            var updatedContents = Contents.Append(new QuantisedItem(item, 1)).ToArray();
+            await ContentsChanged.InvokeAsync(updatedContents);
+        }
+
+        selectedItem = null;
+        searchText = string.Empty;
+    }
+
+    private async Task UpdateQuantity(QuantisedItem item, int quantity)
+    {
+        var updatedContents = Contents
+            .Select(content => content.Item.Id == item.Item.Id
+                ? content with { Quantity = quantity }
+                : content)
+            .ToArray();
+
+        await ContentsChanged.InvokeAsync(updatedContents);
+    }
+
+    private async Task removeItem(QuantisedItem item)
+    {
+        var updatedContents = Contents.Where(content => content.Item.Id != item.Item.Id).ToArray();
+        await ContentsChanged.InvokeAsync(updatedContents);
+    }
+}

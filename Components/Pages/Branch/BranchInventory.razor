@@ -3,13 +3,13 @@
 @using SupermarketSystem.Entities
 @layout SupermarketSystem.Components.Layouts.Branch
 
-<InventoryView Items="items" />
+<InventoryView Items="items" LocationId="branchId" EmploymentLocation="EmploymentLocation.Branch" />
 
 @code {
     [Parameter]
     public int branchId { get; set; }
 
-    private readonly List<InventoryEntry> items =
+    private readonly List<QuantisedItem> items =
     [
         new(new Item(1, 2.49m, "Apples"), 34),
         new(new Item(2, 1.79m, "Bread"), 18),
