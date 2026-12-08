@@ -1,0 +1,64 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm Model="@model" OnValidSubmit="ChangePassword">
+    <DataAnnotationsValidator />
+    <MudDialog>
+        <DialogContent>
+            <MudStack Spacing="3">
+                <MudTextField T="string" @bind-Value="model.Password" For="@(() => model.Password)" Label="New password"
+                              Variant="Variant.Outlined" InputType="InputType.Password" Required="true" />
+                <MudTextField T="string" @bind-Value="model.ConfirmPassword" For="@(() => model.ConfirmPassword)"
+                              Label="Confirm new password" Variant="Variant.Outlined" InputType="InputType.Password"
+                              Required="true" />
+
+                @if (passwordChangeMessage is not null)
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true">
+                        @passwordChangeMessage
+                    </MudAlert>
+                }
+
+                <ValidationSummary />
+            </MudStack>
+        </DialogContent>
+
+        <DialogActions>
+            <MudButton ButtonType="ButtonType.Button" Variant="Variant.Text" OnClick="Close">
+                Close
+            </MudButton>
+            <MudButton ButtonType="ButtonType.Button" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Logout"
+                       Color="Color.Error" OnClick="Logout">
+                Logout
+            </MudButton>
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Lock"
+                       Color="Color.Primary">
+                Change password
+            </MudButton>
+        </DialogActions>
+    </MudDialog>
+</EditForm>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    private readonly PasswordChangeModel model = new();
+    private string? passwordChangeMessage;
+
+    private void ChangePassword() =>
+        passwordChangeMessage = "Password changes aren't connected yet.";
+
+    private void Close() => MudDialog.Cancel();
+
+    private void Logout() => MudDialog.Close(DialogResult.Ok(true));
+
+    private sealed class PasswordChangeModel
+    {
+        [Required]
+        public string Password { get; set; } = string.Empty;
+
+        [Required]
+        [Compare(nameof(Password), ErrorMessage = "The passwords do not match.")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+}

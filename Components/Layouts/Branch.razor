@@ -1,3 +1,4 @@
+@using SupermarketSystem.Components.Shared.AccountSettings
 @inherits LayoutComponentBase
 @inject NavigationManager Navigation
 @layout Base
@@ -21,6 +22,10 @@
             <MudNavLink Href="@GetBranchUrl("discounts")" Icon="@Icons.Material.Filled.LocalOffer">
                 Discounts
             </MudNavLink>
+
+            <div class="mt-auto">
+                <AccountSettingsButton />
+            </div>
         </MudNavMenu>
     </MudDrawer>
 

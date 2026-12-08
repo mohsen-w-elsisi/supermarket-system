@@ -1,3 +1,4 @@
+@using SupermarketSystem.Components.Shared.AccountSettings
 @inherits LayoutComponentBase
 @inject NavigationManager Navigation
 @layout Base
@@ -18,6 +19,8 @@
             <MudNavLink Href="@GetWarehouseUrl("requests")" Icon="@Icons.Material.Filled.Receipt">
                 Requests
             </MudNavLink>
+            <MudSpacer />
+            <AccountSettingsButton />
         </MudNavMenu>
     </MudDrawer>
 

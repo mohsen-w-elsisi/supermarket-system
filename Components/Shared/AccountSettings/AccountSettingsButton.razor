@@ -1,0 +1,21 @@
+@inject IDialogService DialogService
+@inject NavigationManager Navigation
+
+<MudNavLink Icon="@Icons.Material.Filled.AccountCircle" OnClick="OpenAccountSettings">
+    @GetUserName()
+</MudNavLink>
+
+@code {
+    private string GetUserName() => "John Doe";
+
+    private async Task OpenAccountSettings()
+    {
+        var dialog = await DialogService.ShowAsync<AccountSettingsDialog>("Account settings");
+        var result = await dialog.Result;
+
+        if (result is { Canceled: false, Data: true })
+        {
+            Navigation.NavigateTo("/login");
+        }
+    }
+}
