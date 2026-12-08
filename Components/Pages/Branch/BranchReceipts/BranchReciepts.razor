@@ -1,0 +1,126 @@
+@page "/branch/{branchId:int}/orders-receipts"
+@using SupermarketSystem.Entities
+@inject IDialogService DialogService
+@layout SupermarketSystem.Components.Layouts.Branch
+
+<MudAppBar Elevation="1" Color="Color.Transparent">
+    <MudText Typo="Typo.h5" Class="ml-4">Orders &amp; Receipts</MudText>
+</MudAppBar>
+
+<MudStack Spacing="4" Class="mt-4 px-2">
+    <MudGrid Spacing="2">
+        <MudItem xs="12" sm="4">
+            <MudCard>
+                <MudCardContent>
+                    <MudText Typo="Typo.caption">Orders This Month</MudText>
+                    <MudText Typo="Typo.body1">128</MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <MudItem xs="12" sm="4">
+            <MudCard>
+                <MudCardContent>
+                    <MudText Typo="Typo.caption">Total Branch Revenue This Month</MudText>
+                    <MudText Typo="Typo.body1">$12,450.00</MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        
+        <MudItem xs="12" sm="4">
+            <MudCard>
+                <MudCardContent>
+                    <MudText Typo="Typo.caption">Online Orders</MudText>
+                    <MudText Typo="Typo.body1">42%</MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+
+    <MudTable T="Receipt" Items="@receipts" Hover Dense OnRowClick="HandleReceiptRowClick">
+        <HeaderContent>
+            <MudTh>Date</MudTh>
+            <MudTh>Time</MudTh>
+            <MudTh>Dollar Amount</MudTh>
+            <MudTh>Purchase Type</MudTh>
+            <MudTh>Contents</MudTh>
+        </HeaderContent>
+
+        <RowTemplate Context="receipt">
+            <MudTd DataLabel="Date">@receipt.Date.ToString("d")</MudTd>
+            <MudTd DataLabel="Time">@receipt.Date.ToString("t")</MudTd>
+            <MudTd DataLabel="Dollar Amount">$@receipt.Total.ToString("N2")</MudTd>
+            <MudTd DataLabel="Purchase Type">@(receipt is OnlineOrder ? "Online" : "In-store")</MudTd>
+            <MudTd DataLabel="Contents">
+                <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="@(() => ShowReceiptContents(receipt))">
+                    See contents
+                </MudButton>
+            </MudTd>
+        </RowTemplate>
+
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2">No orders or receipts found.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudStack>
+
+@code {
+    [Parameter]
+    public int branchId { get; set; }
+
+    private readonly List<Receipt> receipts = [];
+    private readonly Dictionary<int, IReadOnlyList<QuantisedItem>> receiptContents = [];
+
+    protected override void OnInitialized()
+    {
+        var firstOfMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        var apples = new Item(1, 2.49m, "Apples");
+        var bread = new Item(2, 1.79m, "Bread");
+        var milk = new Item(3, 4.25m, "Milk");
+        var firstReceiptItems = new List<QuantisedItem>
+        {
+            new(apples, 4),
+            new(bread, 2)
+        };
+        var onlineOrderItems = new List<QuantisedItem>
+        {
+            new(milk, 3),
+            new(bread, 2)
+        };
+        var thirdReceiptItems = new List<QuantisedItem>
+        {
+            new(apples, 2)
+        };
+
+        receipts.AddRange(
+        [
+            new ReceiptWithCustomer(1, firstOfMonth.AddDays(6).AddHours(9).AddMinutes(15), GetTotal(firstReceiptItems), branchId,
+101),
+            new OnlineOrder(2, firstOfMonth.AddDays(6).AddHours(10).AddMinutes(30), GetTotal(onlineOrderItems), branchId,
+OnlineOrderStatus.Preparing,
+102, 3, 1),
+            new ReceiptWithCustomer(3, firstOfMonth.AddDays(6).AddHours(11).AddMinutes(45), GetTotal(thirdReceiptItems), branchId,
+103)
+        ]);
+
+        receiptContents.Add(1, firstReceiptItems);
+        receiptContents.Add(2, onlineOrderItems);
+        receiptContents.Add(3, thirdReceiptItems);
+    }
+
+    private async Task ShowReceiptContents(Receipt receipt)
+    {
+        var parameters = new DialogParameters
+        {
+            [nameof(ReceiptContentDialog.Items)] = receiptContents[receipt.Id]
+        };
+
+        await DialogService.ShowAsync<ReceiptContentDialog>($"Receipt #{receipt.Id}", parameters);
+    }
+
+    private Task HandleReceiptRowClick(TableRowClickEventArgs<Receipt> args) =>
+        args.Item is { } receipt ? ShowReceiptContents(receipt) : Task.CompletedTask;
+
+    private static decimal GetTotal(IEnumerable<QuantisedItem> items) =>
+        items.Sum(content => content.Item.Price * content.Quantity);
+}

@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "MudBlazorMCP": {
+      "type": "stdio",
+      "command": "dnx",
+      "args": [
+        "MudMCP",
+        "--yes",
+        "--",
+        "--stdio"
+      ],
+      "env": {
+        "MUDBLAZOR_VERSION": "9.14.0"
+      }
+    }
+  }
+}

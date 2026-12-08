@@ -1,0 +1,30 @@
+@using SupermarketSystem.Entities
+
+<MudDialog>
+    <DialogContent>
+        <MudTable T="QuantisedItem" Items="@Items" Outlined Dense Hover Class="mb-4">
+            <HeaderContent>
+                <MudTh>Item name</MudTh>
+                <MudTh>Quantity</MudTh>
+                <MudTh>Price</MudTh>
+                <MudTh>Total</MudTh>
+            </HeaderContent>
+
+            <RowTemplate Context="item">
+                <MudTd DataLabel="Item name">@item.Item.Name</MudTd>
+                <MudTd DataLabel="Quantity">@item.Quantity</MudTd>
+                <MudTd DataLabel="Price">$@item.Item.Price.ToString("N2")</MudTd>
+                <MudTd DataLabel="Total">$@((item.Item.Price * item.Quantity).ToString("N2"))</MudTd>
+            </RowTemplate>
+
+            <NoRecordsContent>
+                <MudText Typo="Typo.body2">No items found for this receipt.</MudText>
+            </NoRecordsContent>
+        </MudTable>
+    </DialogContent>
+</MudDialog>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<QuantisedItem> Items { get; set; } = [];
+}

@@ -1,11 +1,37 @@
 namespace SupermarketSystem.Entities;
 
-public class Receipt(int id, DateTime date, decimal total, int branchId)
+public abstract record Receipt(
+    int Id,
+    DateTime Date,
+    decimal Total,
+    int BranchId
+);
+
+public record ReceiptWithCustomer(
+    int Id,
+    DateTime Date,
+    decimal Total,
+    int BranchId,
+    int CustomerId
+) : Receipt(Id, Date, Total, BranchId);
+
+public record OnlineOrder(
+    int Id,
+    DateTime Date,
+    decimal Total,
+    int BranchId,
+    OnlineOrderStatus Status,
+    int CustomerId,
+    int DeliveryManId,
+    int PaymentMethodId
+) : Receipt(Id, Date, Total, BranchId);
+
+public record ReceiptWithItems<T>(T Receipt, List<QuantisedItem> Items) where T : Receipt;
+
+public enum OnlineOrderStatus
 {
-    public int Id { get; set; } = id;
-    public DateTime Date { get; set; } = date;
-    public decimal Total { get; set; } = total;
-    public int BranchId { get; set; } = branchId;
-
+    Preparing,
+    OutForDelivery,
+    Delivered,
+    Cancelled
 }
-
