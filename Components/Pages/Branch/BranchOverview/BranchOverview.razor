@@ -1,0 +1,156 @@
+@page "/branch/{branchId:int}/overview"
+@page "/branch/{branchId:int}"
+@using SupermarketSystem.Models
+@layout SupermarketSystem.Components.Layouts.Branch
+
+<MudAppBar Elevation="1" Color="Color.Transparent">
+    <MudText Typo="Typo.h5" Class="ml-4">Branch Overview</MudText>
+</MudAppBar>
+
+<MudStack Spacing="3" Class="mt-4 px-2">
+    <MudText Typo="Typo.h4">
+        Hello, Manager Name.
+    </MudText>
+
+    <MudGrid Spacing="3">
+        <MudItem xs="12" sm="6" md="4" Class="d-flex">
+            <MudCard Class="flex-grow-1" Elevation="1">
+                <MudCardContent>
+                    <MudText Typo="Typo.subtitle2">Branch Location</MudText>
+                    <MudText Typo="Typo.h5">@overview.Location</MudText>
+                    <MudText Typo="Typo.caption">Branch #@overview.BranchId</MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="4" Class="d-flex">
+            <MudLink Href="@GetBranchUrl("staff")" Color="Color.Inherit" Underline="Underline.None"
+                     Class="d-flex flex-grow-1">
+                <MudCard Class="flex-grow-1" Elevation="1">
+                    <MudCardContent>
+                        <MudText Typo="Typo.subtitle2">Total Employees</MudText>
+                        <MudText Typo="Typo.h4">@overview.TotalEmployees</MudText>
+                    </MudCardContent>
+                </MudCard>
+            </MudLink>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="4" Class="d-flex">
+            <MudLink Href="@GetBranchUrl("staff")" Color="Color.Inherit" Underline="Underline.None"
+                     Class="d-flex flex-grow-1">
+                <MudCard Class="flex-grow-1" Elevation="1">
+                    <MudCardContent>
+                        <MudText Typo="Typo.subtitle2">This Month's Payroll</MudText>
+                        <MudText Typo="Typo.h4">$@overview.PayrollThisMonth.ToString("N2")</MudText>
+                    </MudCardContent>
+                </MudCard>
+            </MudLink>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="4" Class="d-flex">
+            <MudLink Href="@GetBranchUrl("inventory")" Color="Color.Inherit" Underline="Underline.None"
+                     Class="d-flex flex-grow-1">
+                <MudCard Class="flex-grow-1" Elevation="1">
+                    <MudCardContent>
+                        <MudText Typo="Typo.subtitle2">Total Items</MudText>
+                        <MudText Typo="Typo.h4">@overview.TotalItems</MudText>
+                    </MudCardContent>
+                </MudCard>
+            </MudLink>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="4" Class="d-flex">
+            <MudCard Class="flex-grow-1" Elevation="1">
+                <MudCardContent>
+                    <MudText Typo="Typo.subtitle2">Operational Status</MudText>
+                    @if (overview.IsOperational is true)
+                    {
+                        <MudChip T="string" Color="Color.Success" Variant="Variant.Outlined">Operational</MudChip>
+                    }
+                    else if (overview.IsOperational is false)
+                    {
+                        <MudChip T="string" Color="Color.Error" Variant="Variant.Outlined">Non-operational</MudChip>
+                    }
+                    else
+                    {
+                        <MudChip T="string" Color="Color.Warning" Variant="Variant.Outlined">Status unavailable</MudChip>
+                    }
+                    <MudText Typo="Typo.body2" Class="mt-2">@overview.OperationalStatusReason</MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="4" Class="d-flex">
+            <MudLink Href="@GetBranchUrl("orders-receipts")" Color="Color.Inherit" Underline="Underline.None"
+                     Class="d-flex flex-grow-1">
+                <MudCard Class="flex-grow-1" Elevation="1">
+                    <MudCardContent>
+                        <MudText Typo="Typo.subtitle2">Receipts &amp; Orders (Past Month)</MudText>
+                        <MudText Typo="Typo.h4">@overview.TotalReceiptsAndOrdersPastMonth</MudText>
+                    </MudCardContent>
+                </MudCard>
+            </MudLink>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="4" Class="d-flex">
+            <MudLink Href="@GetBranchUrl("orders-receipts")" Color="Color.Inherit" Underline="Underline.None"
+                     Class="d-flex flex-grow-1">
+                <MudCard Class="flex-grow-1" Elevation="1">
+                    <MudCardContent>
+                        <MudText Typo="Typo.subtitle2">Revenue (Past Month)</MudText>
+                        <MudText Typo="Typo.h4">$@overview.RevenuePastMonth.ToString("N2")</MudText>
+                    </MudCardContent>
+                </MudCard>
+            </MudLink>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="4" Class="d-flex">
+            <MudLink Href="@GetBranchUrl("orders-receipts")" Color="Color.Inherit" Underline="Underline.None"
+                     Class="d-flex flex-grow-1">
+                <MudCard Class="flex-grow-1" Elevation="1">
+                    <MudCardContent>
+                        <MudText Typo="Typo.subtitle2">Online Orders</MudText>
+                        <MudText Typo="Typo.h4">@overview.OnlineOrderPercentage.ToString("0.#")%</MudText>
+                    </MudCardContent>
+                </MudCard>
+            </MudLink>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="4" Class="d-flex">
+            <MudLink Href="@GetBranchUrl("inventory")" Color="Color.Inherit" Underline="Underline.None"
+                     Class="d-flex flex-grow-1">
+                <MudCard Class="flex-grow-1" Elevation="1">
+                    <MudCardContent>
+                        <MudText Typo="Typo.subtitle2">Active Stock Requests</MudText>
+                        <MudText Typo="Typo.h4">@overview.ActiveStockRequests</MudText>
+                    </MudCardContent>
+                </MudCard>
+            </MudLink>
+        </MudItem>
+    </MudGrid>
+</MudStack>
+
+@code {
+    [Parameter]
+    public int branchId { get; set; }
+
+    private BranchOverviewDto overview = null!;
+
+    protected override void OnParametersSet()
+    {
+        overview = new BranchOverviewDto(
+            branchId,
+            "Location not available yet",
+            3,
+            13_500m,
+            3,
+            null,
+            "Operational status and reason are not available yet.",
+            128,
+            12_450m,
+            42m,
+            2);
+    }
+
+    private string GetBranchUrl(string page) => $"/branch/{branchId}/{page}";
+}
