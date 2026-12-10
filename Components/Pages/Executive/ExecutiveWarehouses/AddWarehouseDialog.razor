@@ -1,0 +1,87 @@
+@using SupermarketSystem.Entities
+@using SupermarketSystem.Components.Shared.ManagerSelectionDialog
+@inject IDialogService DialogService
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <MudText Typo="Typo.h6">Add warehouse</MudText>
+
+            <MudTextField T="string" @bind-Value="location" Label="Warehouse location"
+                          Placeholder="Enter the warehouse address or location" Required="true"
+                          RequiredError="A warehouse location is required." Variant="Variant.Outlined" Immediate="true" />
+
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+                           Disabled="@string.IsNullOrWhiteSpace(location)" OnClick="ChooseManagerAsync">
+                    @(managerRequests.Count == 0 ? "Assign manager (optional)" : "Change manager")
+                </MudButton>
+                @if (managerRequests.Count > 0)
+                {
+                    <MudText Typo="Typo.body2">@GetSelectedManagerLabel()</MudText>
+                }
+                ·
+            </MudStack>
+        </MudStack>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="Cancel">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@string.IsNullOrWhiteSpace(location)"
+                   OnClick="CreateWarehouse">
+            Create warehouse
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Manager> Managers { get; set; } = [];
+
+    private string location = string.Empty;
+    private List<ManagerModificationRequest> managerRequests = [];
+
+    private async Task ChooseManagerAsync()
+    {
+        var parameters = new DialogParameters
+        {
+            [nameof(ManagerSelectionDialog.Managers)] = Managers,
+            [nameof(ManagerSelectionDialog.LocationType)] = EmploymentLocation.Warehouse,
+            [nameof(ManagerSelectionDialog.LocationId)] = null,
+            [nameof(ManagerSelectionDialog.LocationName)] = location.Trim()
+        };
+
+        var dialog = await DialogService.ShowAsync<ManagerSelectionDialog>(
+            "Assign a warehouse manager",
+            parameters);
+        var result = await dialog.Result;
+
+        if (result is { Canceled: false, Data: List<ManagerModificationRequest> requests })
+        {
+            managerRequests = requests;
+        }
+    }
+
+    private string GetSelectedManagerLabel()
+    {
+        var assignedManagerId = managerRequests.LastOrDefault(request =>
+            request.LocationType == EmploymentLocation.Warehouse && request.LocationId is null)?.NewManagerId;
+        var manager = Managers.FirstOrDefault(candidate => candidate.Id == assignedManagerId);
+        return manager is null ? "Manager selected" : $"Manager: {manager.Name}";
+    }
+
+    private void CreateWarehouse()
+    {
+        if (string.IsNullOrWhiteSpace(location))
+        {
+            return;
+        }
+
+        MudDialog.Close(DialogResult.Ok((location.Trim(), managerRequests)));
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

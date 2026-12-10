@@ -1,0 +1,136 @@
+@page "/executive/warehouses"
+@inject NavigationManager Navigation
+@using SupermarketSystem.Components.Shared
+@using SupermarketSystem.Components.Shared.ManagerSelectionDialog
+@using SupermarketSystem.Entities
+@inject IDialogService DialogService
+@layout SupermarketSystem.Components.Layouts.ExecutiveLayout
+
+<PageHeaderBar Title="Warehouses" ButtonText="Add Warehouse" ButtonIcon="@Icons.Material.Filled.Add" OnButtonClick="AddWarehouse" />
+
+<MudStack Spacing="4" Class="mt-4 px-2">
+    <MudGrid Spacing="3">
+        <KPICard Title="Operational Warehouses" Value="@OperationalWarehouseCount.ToString()" />
+    </MudGrid>
+
+    @if (!string.IsNullOrWhiteSpace(actionMessage))
+    {
+        <MudAlert Severity="@actionSeverity" Variant="Variant.Outlined" Dense="true">
+            @actionMessage
+        </MudAlert>
+    }
+
+    <MudTable T="global::Warehouse" Items="@warehouses" Hover Dense OnRowClick="HandleWarehouseRowClick">
+        <HeaderContent>
+            <MudTh>Location</MudTh>
+            <MudTh>Manager</MudTh>
+            <MudTh>Operational Status</MudTh>
+            <MudTh>Orders Fulfilled This Month</MudTh>
+            <MudTh>Value of Items in Stock</MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+
+        <RowTemplate Context="warehouse">
+            <MudTd DataLabel="Location">@warehouse.Location</MudTd>
+            <MudTd DataLabel="Manager">@GetManagerName(warehouse.ManagerId)</MudTd>
+            <MudTd DataLabel="Operational Status">
+                @if (warehouse.IsOperational)
+                {
+                    <MudChip T="string" Color="Color.Success" Variant="Variant.Outlined">Operational</MudChip>
+                }
+                else
+                {
+                    <MudTooltip Text="Reason goes here">
+                        <MudChip T="string" Color="Color.Error" Variant="Variant.Outlined">Non-operational</MudChip>
+                    </MudTooltip>
+                }
+            </MudTd>
+            <MudTd DataLabel="Orders Fulfilled This Month">@warehouseFigures[warehouse.Id].OrdersFulfilled.ToString("N0")</MudTd>
+            <MudTd DataLabel="Value of Items in Stock">$@warehouseFigures[warehouse.Id].StockValue.ToString("N2")</MudTd>
+            <MudTd DataLabel="Actions" @onclick:stopPropagation="true">
+                <MudMenu Icon="@Icons.Material.Filled.MoreVert" Color="Color.Default" Size="Size.Small">
+                    <MudMenuItem
+                        OnClick="@(() => AssignManager(warehouse))"
+                        Label="Assign manager" Icon="@Icons.Material.Filled.PersonAdd" />
+                    <MudMenuItem OnClick="@(() => openWarehousePage(warehouse.Id))" Label="View details"
+                                 Icon="@Icons.Material.Filled.Visibility" />
+                    <MudMenuItem
+                        OnClick="@(() => ShowActionMessage($"Closing {warehouse.Location} is not implemented yet.", Severity.Error))"
+                        Label="Close warehouse" Icon="@Icons.Material.Filled.Close" IconColor="Color.Error"
+                        Style="color: var(--mud-palette-error);" />
+                </MudMenu>
+            </MudTd>
+        </RowTemplate>
+
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2">No warehouses found.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudStack>
+
+@code {
+    private readonly ExecutiveWarehousesData viewData = ExecutiveWarehousesViewData.Create();
+    private IReadOnlyList<global::Warehouse> warehouses => viewData.Warehouses;
+    private IReadOnlyDictionary<int, (int OrdersFulfilled, decimal StockValue)> warehouseFigures => viewData.WarehouseFigures;
+    private IReadOnlyList<Manager> managers => viewData.Managers;
+
+    private string? actionMessage;
+    private Severity actionSeverity = Severity.Info;
+
+    private int OperationalWarehouseCount => warehouses.Count(warehouse => warehouse.IsOperational);
+
+    private void ShowActionMessage(string message, Severity severity = Severity.Info)
+    {
+        actionMessage = message;
+        actionSeverity = severity;
+    }
+
+    private string GetManagerName(int managerId) =>
+        managers.FirstOrDefault(manager => manager.Id == managerId)?.Name ?? "Unassigned";
+
+    private async Task AssignManager(global::Warehouse warehouse)
+    {
+        var currentManager = managers.FirstOrDefault(manager => manager.Id == warehouse.ManagerId);
+        var parameters = new DialogParameters
+        {
+            [nameof(ManagerSelectionDialog.Managers)] = managers,
+            [nameof(ManagerSelectionDialog.LocationType)] = EmploymentLocation.Warehouse,
+            [nameof(ManagerSelectionDialog.LocationId)] = warehouse.Id.ToString(),
+            [nameof(ManagerSelectionDialog.LocationName)] = warehouse.Location,
+            [nameof(ManagerSelectionDialog.CurrentManager)] = currentManager
+        };
+
+        var dialog = await DialogService.ShowAsync<ManagerSelectionDialog>(
+            $"Assign manager to {warehouse.Location}",
+            parameters);
+        var result = await dialog.Result;
+
+        if (result is { Canceled: false, Data: List<ManagerModificationRequest> requests })
+        {
+            ShowActionMessage(
+                $"Prepared {requests.Count} manager modification(s) for {warehouse.Location}. Saving is not connected yet.");
+        }
+    }
+
+    private void openWarehousePage(int id)
+    {
+        Navigation.NavigateTo($"/warehouse/{id}");
+    }
+
+    private void HandleWarehouseRowClick(TableRowClickEventArgs<global::Warehouse> args)
+    {
+        if (args.Item is { } warehouse)
+        {
+            openWarehousePage(warehouse.Id);
+        }
+    }
+
+    private void AddWarehouse()
+    {
+        var parameters = new DialogParameters
+        {
+            [nameof(AddWarehouseDialog.Managers)] = managers
+        };
+        DialogService.ShowAsync<AddWarehouseDialog>("Add a new warehouse", parameters);
+    }
+}

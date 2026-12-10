@@ -1,8 +1,8 @@
 @page "/executive/branches"
-@inject NavigationManager Navigation
 @using SupermarketSystem.Components.Shared.ManagerSelectionDialog
 @using SupermarketSystem.Components.Shared
 @using SupermarketSystem.Entities
+@inject NavigationManager Navigation
 @inject IDialogService DialogService
 @layout SupermarketSystem.Components.Layouts.ExecutiveLayout
 
@@ -25,7 +25,7 @@
             <MudTh>Location</MudTh>
             <MudTh>Manager</MudTh>
             <MudTh>Operational Status</MudTh>
-            <MudTh>Sales</MudTh>
+            <MudTh>Sales This Month</MudTh>
             <MudTh>Value of Items in Stock</MudTh>
             <MudTh>Actions</MudTh>
         </HeaderContent>
@@ -45,7 +45,7 @@
                     </MudTooltip>
                 }
             </MudTd>
-            <MudTd DataLabel="Sales">$@branchFigures[branch.Id].Sales.ToString("N2")</MudTd>
+            <MudTd DataLabel="Sales This Month">$@branchFigures[branch.Id].Sales.ToString("N2")</MudTd>
             <MudTd DataLabel="Value of Items in Stock">$@branchFigures[branch.Id].StockValue.ToString("N2")</MudTd>
             <MudTd DataLabel="Actions" @onclick:stopPropagation="true">
                 <MudMenu Icon="@Icons.Material.Filled.MoreVert" Color="Color.Default" Size="Size.Small">
