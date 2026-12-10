@@ -1,0 +1,30 @@
+@using SupermarketSystem.Components.Shared.AccountSettings
+@inherits LayoutComponentBase
+@layout BaseLayout
+
+<MudLayout>
+    <MudDrawer Open="true" Variant="DrawerVariant.Persistent" Elevation="1" Color="Color.Secondary">
+        <MudNavMenu>
+            <MudNavLink Href="/executive/overview" Icon="@Icons.Material.Filled.Dashboard" Match="NavLinkMatch.All">
+                Overview
+            </MudNavLink>
+            <MudNavLink Href="/executive/branches" Icon="@Icons.Material.Filled.Store">
+                Branches
+            </MudNavLink>
+            <MudNavLink Href="/executive/warehouses" Icon="@Icons.Material.Filled.Warehouse">
+                Warehouses
+            </MudNavLink>
+            <MudNavLink Href="/executive/item-catalog" Icon="@Icons.Material.Filled.Inventory2">
+                Item Catalog
+            </MudNavLink>
+            <MudNavLink Href="/executive/suppliers" Icon="@Icons.Material.Filled.LocalShipping">
+                Suppliers
+            </MudNavLink>
+            <AccountSettingsButton />
+        </MudNavMenu>
+    </MudDrawer>
+
+    <MudMainContent>
+        @Body
+    </MudMainContent>
+</MudLayout>
