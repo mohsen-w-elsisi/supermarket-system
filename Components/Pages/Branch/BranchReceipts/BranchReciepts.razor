@@ -1,11 +1,10 @@
 @page "/branch/{branchId:int}/orders-receipts"
+@using SupermarketSystem.Components.Shared
 @using SupermarketSystem.Entities
 @inject IDialogService DialogService
 @layout SupermarketSystem.Components.Layouts.Branch
 
-<MudAppBar Elevation="1" Color="Color.Transparent">
-    <MudText Typo="Typo.h5">Orders &amp; Receipts</MudText>
-</MudAppBar>
+<PageHeaderBar Title="Orders &amp; Receipts" />
 
 <MudStack Spacing="4" Class="mt-4 px-2">
     <MudGrid Spacing="2">

@@ -1,16 +1,15 @@
 @page "/branch/{branchId:int}/discounts"
+@using SupermarketSystem.Components.Shared
 @using SupermarketSystem.Entities
 @inject IDialogService DialogService
 @layout SupermarketSystem.Components.Layouts.Branch
 
-<MudAppBar Elevation="1" Color="Color.Transparent">
-    <MudText Typo="Typo.h5">Discounts</MudText>
-    <MudSpacer />
+<PageHeaderBar Title="Discounts">
     <MudButton Variant="Variant.Outlined" Color="Color.Inherit" StartIcon="@Icons.Material.Filled.Add"
                OnClick="CreateDiscount" Size="Size.Small">
         Create Discount
     </MudButton>
-</MudAppBar>
+</PageHeaderBar>
 
 <MudStack Spacing="4" Class="mt-4 px-2">
     @if (!string.IsNullOrEmpty(statusMessage))

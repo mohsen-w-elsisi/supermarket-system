@@ -1,0 +1,43 @@
+@page "/warehouse/{warehouseId:int}/overview"
+@using SupermarketSystem.Components.Shared
+@using SupermarketSystem.Models
+@layout SupermarketSystem.Components.Layouts.Warehouse
+
+<PageHeaderBar Title="Warehouse Overview" />
+
+<MudStack Spacing="3" Class="mt-4 px-2">
+    <MudText Typo="Typo.h4">
+        Hello, Warehouse Manager.
+    </MudText>
+
+    <MudGrid Spacing="3">
+        <KPICard Title="Total Value of Items in Stock" Value="@($"${overview.TotalStockValue:N2}")"
+                 Href="@GetWarehouseUrl("inventory")" />
+
+        <KPICard Title="Orders Fulfilled (Past Month)" Value="@overview.OrdersFulfilledLastMonth.ToString()"
+                 Caption="@overview.OrdersFulfilledComparisonCaption" />
+
+        <KPICard Title="Value of Orders Shipped This Month" Value="@($"${overview.OrdersShippedValueThisMonth:N2}")"
+                 Caption="@overview.OrdersShippedValueComparisonCaption" />
+    </MudGrid>
+</MudStack>
+
+@code {
+    [Parameter]
+    public int warehouseId { get; set; }
+
+    private WarehouseOverviewDto overview = null!;
+
+    protected override void OnParametersSet()
+    {
+        overview = new WarehouseOverviewDto(
+            warehouseId,
+            1_451.05m,
+            128,
+            "8% increase from last month",
+            12_450m,
+            "5% decrease from last month");
+    }
+
+    private string GetWarehouseUrl(string page) => $"/warehouse/{warehouseId}/{page}";
+}

@@ -1,0 +1,49 @@
+<MudItem xs="12" sm="6" md="4" Class="d-flex">
+    @if (!string.IsNullOrWhiteSpace(Href))
+    {
+        <MudLink Href="@Href" Color="Color.Inherit" Underline="Underline.None" Class="d-flex flex-grow-1">
+            <MudCard Class="flex-grow-1" Elevation="1">
+                @CardContent
+            </MudCard>
+        </MudLink>
+    }
+    else
+    {
+        <MudCard Class="flex-grow-1" Elevation="1">
+            @CardContent
+        </MudCard>
+    }
+</MudItem>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public string? Caption { get; set; }
+
+    [Parameter]
+    public Typo ValueTypo { get; set; } = Typo.h4;
+
+    [Parameter]
+    public string? Href { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private RenderFragment CardContent => @<MudCardContent>
+        <MudText Typo="Typo.subtitle2">@Title</MudText>
+        @if (Value is not null)
+        {
+            <MudText Typo="@ValueTypo">@Value</MudText>
+        }
+        @if (Caption is not null)
+        {
+            <MudText Typo="Typo.caption">@Caption</MudText>
+        }
+        @ChildContent
+    </MudCardContent>;
+}

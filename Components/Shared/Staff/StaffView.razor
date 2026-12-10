@@ -1,14 +1,13 @@
 @using SupermarketSystem.Entities
+@using SupermarketSystem.Components.Shared
 @inject IDialogService DialogService
 
-<MudAppBar Elevation="1" Color="Color.Transparent">
-    <MudText Typo="Typo.h5">Staff</MudText>
-    <MudSpacer />
+<PageHeaderBar Title="Staff">
     <MudButton Variant="Variant.Outlined" Color="Color.Inherit" StartIcon="@Icons.Material.Filled.Add"
                OnClick="ShowAddEmployeeDialog" Size="Size.Small">
         Add Employee
     </MudButton>
-</MudAppBar>
+</PageHeaderBar>
 
 <MudStack Spacing="4" Class="mt-4 px-2">
 

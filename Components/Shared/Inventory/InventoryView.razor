@@ -2,14 +2,12 @@
 @using SupermarketSystem.Entities
 @inject IDialogService DialogService
 
-<MudAppBar Elevation="1" Color="Color.Transparent">
-    <MudText Typo="Typo.h5">Inventory</MudText>
-    <MudSpacer />
+<PageHeaderBar Title="Inventory">
     <MudButton Variant="Variant.Outlined" Color="Color.Inherit" StartIcon="@Icons.Material.Filled.Add"
                OnClick="ShowAddStockRequestDialog" Size="Size.Small">
         Request Items
     </MudButton>
-</MudAppBar>
+</PageHeaderBar>
 
 <MudStack Spacing="4" Class="mt-4">
     @if (!string.IsNullOrEmpty(statusMessage))

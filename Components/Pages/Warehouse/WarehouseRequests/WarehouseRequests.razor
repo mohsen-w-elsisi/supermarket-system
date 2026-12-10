@@ -1,12 +1,11 @@
 @page "/warehouse/{warehouseId:int}/requests"
+@using SupermarketSystem.Components.Shared
 @using SupermarketSystem.Components.Shared.Inventory
 @using SupermarketSystem.Entities
 @inject IDialogService DialogService
 @layout SupermarketSystem.Components.Layouts.Warehouse
 
-<MudAppBar Elevation="1" Color="Color.Transparent">
-    <MudText Typo="Typo.h5">Stock Requests</MudText>
-</MudAppBar>
+<PageHeaderBar Title="Stock Requests" />
 
 <MudStack Spacing="4" Class="mt-4 mx-2">
     @if (!string.IsNullOrWhiteSpace(statusMessage))
