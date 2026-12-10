@@ -1,0 +1,132 @@
+@page "/warehouse/{warehouseId:int}/requests"
+@using SupermarketSystem.Components.Shared.Inventory
+@using SupermarketSystem.Entities
+@inject IDialogService DialogService
+@layout SupermarketSystem.Components.Layouts.Warehouse
+
+<MudAppBar Elevation="1" Color="Color.Transparent">
+    <MudText Typo="Typo.h5">Stock Requests</MudText>
+</MudAppBar>
+
+<MudStack Spacing="4" Class="mt-4 mx-2">
+    @if (!string.IsNullOrWhiteSpace(statusMessage))
+    {
+        <MudAlert Severity "Severity.Success" Variant="Variant.Outlined" Dense="true">
+            @statusMessage
+        </MudAlert>
+    }
+
+    <MudText Typo="Typo.h6">Fulfillable Requests</MudText>
+    <MudTable T="WarehouseStockRequest" Items="@fulfillableRequests" Hover Dense>
+        <HeaderContent>
+            <MudTh>Originating location</MudTh>
+            <MudTh>Date created</MudTh>
+            <MudTh>Contents</MudTh>
+            <MudTh>Action</MudTh>
+        </HeaderContent>
+
+        <RowTemplate Context="request">
+            <MudTd DataLabel="Originating location">@request.OriginatingLocation</MudTd>
+            <MudTd DataLabel="Date created">@request.Request.DateCreated.ToString("d")</MudTd>
+            <MudTd DataLabel="Contents">
+                <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="@(() => ShowContents(request))">
+                    See Contents
+                </MudButton>
+            </MudTd>
+            <MudTd DataLabel="Action">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
+                           StartIcon="@Icons.Material.Filled.Check" OnClick="@(() => FulfillRequest(request))">
+                    Fulfill Request
+                </MudButton>
+            </MudTd>
+        </RowTemplate>
+
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2">There are no requests this warehouse can fulfil.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+
+    <MudText Typo="Typo.h6">Other Requests</MudText>
+    <MudTable T="WarehouseStockRequest" Items="@unfulfillableRequests" Hover Dense>
+        <HeaderContent>
+            <MudTh>Branch location</MudTh>
+            <MudTh>Date created</MudTh>
+            <MudTh>Contents</MudTh>
+            <MudTh>Action</MudTh>
+        </HeaderContent>
+
+        <RowTemplate Context="request">
+            <MudTd DataLabel="Branch location">@request.OriginatingLocation</MudTd>
+            <MudTd DataLabel="Date created">@request.Request.DateCreated.ToString("d")</MudTd>
+            <MudTd DataLabel="Contents">
+                <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="@(() => ShowContents(request))">
+                    See Contents
+                </MudButton>
+            </MudTd>
+            <MudTd DataLabel="Action">
+                <MudButton Variant="Variant.Outlined" Size="Size.Small"
+                           StartIcon="@Icons.Material.Filled.DeliveryDining" OnClick="ShowOrderMissingItemsDialog">
+                    Order Missing Items
+                </MudButton>
+            </MudTd>
+        </RowTemplate>
+        
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2">There are no requests this warehouse cannot fulfil.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudStack>
+
+@code {
+    [Parameter]
+    public int warehouseId { get; set; }
+
+    private readonly List<WarehouseStockRequest> fulfillableRequests = [];
+    private readonly List<WarehouseStockRequest> unfulfillableRequests = [];
+    private IReadOnlyList<QuantisedItem> warehouseInventory = [];
+    private string? statusMessage;
+
+    protected override void OnParametersSet()
+    {
+        var viewData = WarehouseRequestsViewData.Create(warehouseId);
+        warehouseInventory = viewData.WarehouseInventory;
+        fulfillableRequests.Clear();
+        fulfillableRequests.AddRange(viewData.FulfillableRequests);
+        unfulfillableRequests.Clear();
+        unfulfillableRequests.AddRange(viewData.UnfulfillableRequests);
+        statusMessage = null;
+    }
+
+    private async Task ShowContents(WarehouseStockRequest request)
+    {
+        var parameters = new DialogParameters
+        {
+            [nameof(StockRequestContentsDialog.RequestContents)] = request.Contents,
+            [nameof(StockRequestContentsDialog.WarehouseInventory)] = warehouseInventory
+        };
+
+        await DialogService.ShowAsync<StockRequestContentsDialog>(
+            $"Request contents - {request.OriginatingLocation}", parameters);
+    }
+
+    private void FulfillRequest(WarehouseStockRequest request)
+    {
+        fulfillableRequests.Remove(request);
+        statusMessage = $"Request #{request.Request.Id} marked fulfilled for this demo only; the change was not saved.";
+    }
+
+    private async Task ShowOrderMissingItemsDialog()
+    {
+        var parameters = new DialogParameters
+        {
+            [nameof(AddStockRequest.LocationId)] = warehouseId,
+            [nameof(AddStockRequest.LocationType)] = EmploymentLocation.Warehouse,
+            [nameof(AddStockRequest.AvailableItems)] = warehouseInventory
+                .Select(item => item.Item)
+                .DistinctBy(item => item.Id)
+                .ToArray()
+        };
+
+        await DialogService.ShowAsync<AddStockRequest>("Order missing items", parameters);
+    }
+}

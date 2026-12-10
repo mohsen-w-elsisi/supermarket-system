@@ -1,0 +1,39 @@
+@using SupermarketSystem.Entities
+
+<MudDialog Class="pb-4">
+    <DialogContent>
+        <MudTable T="QuantisedItem" Items="@RequestContents" Hover Dense Outlined>
+            <HeaderContent>
+                <MudTh>Item</MudTh>
+                <MudTh>Requested amount</MudTh>
+                <MudTh>Warehouse inventory</MudTh>
+                <MudTh>Warning</MudTh>
+            </HeaderContent>
+
+            <RowTemplate Context="requestedItem">
+                <MudTd DataLabel="Item">@requestedItem.Item.Name</MudTd>
+                <MudTd DataLabel="Requested amount">@requestedItem.Quantity</MudTd>
+                <MudTd DataLabel="Warehouse inventory">@GetAvailableQuantity(requestedItem.Item.Id)</MudTd>
+                <MudTd DataLabel="Warning">
+                    @if (GetAvailableQuantity(requestedItem.Item.Id) < requestedItem.Quantity)
+                    {
+                        <MudTooltip Text="Insufficient warehouse inventory for this request.">
+                            <MudIcon Icon="@Icons.Material.Filled.WarningAmber" Color="Color.Warning" />
+                        </MudTooltip>
+                    }
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    </DialogContent>
+</MudDialog>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<QuantisedItem> RequestContents { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<QuantisedItem> WarehouseInventory { get; set; } = [];
+
+    private int GetAvailableQuantity(int itemId) =>
+        WarehouseInventory.FirstOrDefault(item => item.Item.Id == itemId)?.Quantity ?? 0;
+}

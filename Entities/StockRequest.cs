@@ -1,26 +1,28 @@
 namespace SupermarketSystem.Entities;
 
-abstract public class StockRequest(int? id, StockRequestStatus status, DateTime dateCreated, DateTime? dateDismissed)
-{
-    public int? Id { get; set; } = id;
-    public StockRequestStatus Status { get; set; } = status;
-    public DateTime DateCreated { get; set; } = dateCreated;
-    public DateTime? DateDismissed { get; set; } = dateDismissed;
-}
+abstract public record StockRequest(
+    int? Id,
+    StockRequestStatus Status,
+    DateTime DateCreated,
+    DateTime? DateDismissed);
 
-public class InternalStockRequest(int? id, StockRequestStatus status, DateTime dateCreated, DateTime? dateDismissed, int branchId, int? warehouseId)
-    : StockRequest(id, status, dateCreated, dateDismissed)
-{
-    public int BranchId { get; set; } = branchId;
-    public int? WarehouseId { get; set; } = warehouseId;
-}
+public record InternalStockRequest(
+    int? Id,
+    StockRequestStatus Status,
+    DateTime DateCreated,
+    DateTime? DateDismissed,
+    int BranchId,
+    int? WarehouseId)
+    : StockRequest(Id, Status, DateCreated, DateDismissed);
 
-public class ExternalStockRequest(int? id, StockRequestStatus status, DateTime dateCreated, DateTime? dateDismissed, int warehouseId, int? supplierId)
-    : StockRequest(id, status, dateCreated, dateDismissed)
-{
-    public int WarehouseId { get; set; } = warehouseId;
-    public int? SupplierId { get; set; } = supplierId;
-}
+public record ExternalStockRequest(
+    int? Id,
+    StockRequestStatus Status,
+    DateTime DateCreated,
+    DateTime? DateDismissed,
+    int BranchId,
+    int? SupplierId)
+    : StockRequest(Id, Status, DateCreated, DateDismissed);
 
 public record StockRequestWithContents<T>(T Request, List<QuantisedItem> Contents) where T : StockRequest;
 
