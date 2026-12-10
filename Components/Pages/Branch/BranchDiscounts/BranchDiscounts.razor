@@ -4,12 +4,8 @@
 @inject IDialogService DialogService
 @layout SupermarketSystem.Components.Layouts.BranchLayout
 
-<PageHeaderBar Title="Discounts">
-    <MudButton Variant="Variant.Outlined" Color="Color.Inherit" StartIcon="@Icons.Material.Filled.Add"
-               OnClick="CreateDiscount" Size="Size.Small">
-        Create Discount
-    </MudButton>
-</PageHeaderBar>
+<PageHeaderBar Title="Discounts" ButtonText="Create Discount" ButtonIcon="@Icons.Material.Filled.Add"
+               OnButtonClick="CreateDiscount" />
 
 <MudStack Spacing="4" Class="mt-4 px-2">
     @if (!string.IsNullOrEmpty(statusMessage))

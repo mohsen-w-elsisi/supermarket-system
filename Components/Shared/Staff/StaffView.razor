@@ -2,12 +2,8 @@
 @using SupermarketSystem.Components.Shared
 @inject IDialogService DialogService
 
-<PageHeaderBar Title="Staff">
-    <MudButton Variant="Variant.Outlined" Color="Color.Inherit" StartIcon="@Icons.Material.Filled.Add"
-               OnClick="ShowAddEmployeeDialog" Size="Size.Small">
-        Add Employee
-    </MudButton>
-</PageHeaderBar>
+<PageHeaderBar Title="Staff" ButtonText="Add Employee" ButtonIcon="@Icons.Material.Filled.Add"
+               OnButtonClick="ShowAddEmployeeDialog" />
 
 <MudStack Spacing="4" Class="mt-4 px-2">
 

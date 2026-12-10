@@ -10,13 +10,13 @@
 <MudStack Spacing="4" Class="mt-4 mx-2">
     @if (!string.IsNullOrWhiteSpace(statusMessage))
     {
-        <MudAlert Severity "Severity.Success" Variant="Variant.Outlined" Dense="true">
+        <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true">
             @statusMessage
         </MudAlert>
     }
 
     <MudText Typo="Typo.h6">Fulfillable Requests</MudText>
-    <MudTable T="WarehouseStockRequest" Items="@fulfillableRequests" Hover Dense>
+    <MudTable T="@WarehouseStockRequest" Items="@fulfillableRequests" Hover Dense>
         <HeaderContent>
             <MudTh>Originating location</MudTh>
             <MudTh>Date created</MudTh>

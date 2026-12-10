@@ -8,10 +8,12 @@ internal static class SupermarketTheme
     {
         PaletteLight = new PaletteLight
         {
-            Primary = "#294d3a",
-            Secondary = "#7d9a64",
-            Success = "#62844e",
-            Surface = "#f5f5f5"
+            Primary = Colors.Green.Darken4,
+            Secondary = Colors.Green.Lighten3,
+            Tertiary = Colors.Green.Lighten4,
+            Surface = Colors.Green.Lighten5,
+            AppbarBackground = "ffffff",
+            AppbarText = "000000",
         },
         LayoutProperties = new LayoutProperties
         {

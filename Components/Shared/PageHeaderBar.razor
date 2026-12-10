@@ -1,7 +1,7 @@
-<MudAppBar Elevation="1" Color="Color.Transparent">
+<MudAppBar Elevation="1">
     <MudText Typo="Typo.h5">@Title</MudText>
     @if (ButtonText is not null)
-    {  
+    {
         <MudSpacer />
         <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="@OnButtonClick" StartIcon="@ButtonIcon">
             @ButtonText
