@@ -1,0 +1,84 @@
+@using SupermarketSystem.Entities
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <MudText Typo="Typo.subtitle1">Confirm assignment for @LocationName</MudText>
+
+            <MudPaper Outlined Class="pa-3">
+                <MudText><strong>New manager:</strong> @NewManager.Name</MudText>
+                <MudText>
+                    <strong>Current manager:</strong>
+                    @(CurrentManager?.Name ?? "None")
+                </MudText>
+            </MudPaper>
+
+            @if (CurrentManager is not null)
+            {
+                <MudText Typo="Typo.body2">What should happen to the current manager?</MudText>
+                <MudRadioGroup T="OldManagerAction" @bind-Value="selectedAction">
+                    <MudRadio T="OldManagerAction" Value="@OldManagerAction.Leave" Color="Color.Primary">
+                        Keep as an unassigned manager
+                    </MudRadio>
+                    <MudRadio T="OldManagerAction" Value="@OldManagerAction.Dismiss" Color="Color.Primary"
+                              Disabled="@(!CanDismissCurrentManager)">
+                        Dismiss from the system
+                    </MudRadio>
+                </MudRadioGroup>
+
+                @if (!CanDismissCurrentManager)
+                {
+                    <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
+                        This manager is being assigned to another location and cannot be dismissed.
+                    </MudAlert>
+                }
+            }
+
+            @if (NewManager.BranchId is not null || NewManager.WarehouseId is not null)
+            {
+                <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined">
+                    @GetNewManagerCurrentLocation() will need a replacement manager. You will be asked to select one next.
+                </MudAlert>
+            }
+        </MudStack>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="Cancel">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Confirm">
+            Confirm
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public Manager NewManager { get; set; } = null!;
+
+    [Parameter]
+    public Manager? CurrentManager { get; set; }
+
+    [Parameter, EditorRequired]
+    public string LocationName { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool CanDismissCurrentManager { get; set; } = true;
+
+    private OldManagerAction selectedAction = OldManagerAction.Leave;
+
+    private string GetNewManagerCurrentLocation() =>
+        NewManager.BranchId is int branchId
+            ? $"Branch #{branchId}"
+            : $"Warehouse #{NewManager.WarehouseId}";
+
+    private void Confirm() =>
+        MudDialog.Close(DialogResult.Ok(
+            CurrentManager is null || !CanDismissCurrentManager
+                ? OldManagerAction.Leave
+                : selectedAction));
+
+    private void Cancel() => MudDialog.Cancel();
+}

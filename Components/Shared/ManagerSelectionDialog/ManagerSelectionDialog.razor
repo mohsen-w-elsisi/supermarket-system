@@ -1,0 +1,186 @@
+@using SupermarketSystem.Entities
+@inject IDialogService DialogService
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <MudTextField T="string" @bind-Value="searchTerm" Immediate="true" Clearable="true" Label="Search managers"
+                          Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+
+            <MudText Typo="Typo.h6">Available managers</MudText>
+            <MudTable T="Manager" Items="@GetFreeManagers()" Dense Hover Outlined>
+                <HeaderContent>
+                    <MudTh>Name</MudTh>
+                    <MudTh></MudTh>
+                </HeaderContent>
+                <RowTemplate Context="manager">
+                    <MudTd DataLabel="Name">@manager.Name</MudTd>
+                    <MudTd>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="@(!manager.Id.HasValue)"
+                                   OnClick="@(() => SelectManagerAsync(manager))">
+                            Select
+                        </MudButton>
+                    </MudTd>
+                </RowTemplate>
+                <NoRecordsContent>
+                    <MudText Typo="Typo.body2">No available managers found.</MudText>
+                </NoRecordsContent>
+            </MudTable>
+
+            <MudText Typo="Typo.h6">Managers at other locations</MudText>
+            <MudTable T="Manager" Items="@GetAssignedManagers()" Dense Hover Outlined>
+                <HeaderContent>
+                    <MudTh>Name</MudTh>
+                    <MudTh>Current location</MudTh>
+                    <MudTh></MudTh>
+                </HeaderContent>
+                <RowTemplate Context="manager">
+                    <MudTd DataLabel="Name">@manager.Name</MudTd>
+                    <MudTd DataLabel="Current location">@GetManagerLocation(manager)</MudTd>
+                    <MudTd>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="@(!manager.Id.HasValue)"
+                                   OnClick="@(() => SelectManagerAsync(manager))">
+                            Select
+                        </MudButton>
+                    </MudTd>
+                </RowTemplate>
+                <NoRecordsContent>
+                    <MudText Typo="Typo.body2">No managers at other locations found.</MudText>
+                </NoRecordsContent>
+            </MudTable>
+        </MudStack>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="Cancel">Cancel</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Manager> Managers { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public EmploymentLocation LocationType { get; set; }
+
+    [Parameter]
+    public string? LocationId { get; set; }
+
+    [Parameter]
+    public string LocationName { get; set; } = string.Empty;
+
+    [Parameter]
+    public Manager? CurrentManager { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<int> SelectedManagerIds { get; set; } = [];
+
+    [Parameter]
+    public bool CanDismissCurrentManager { get; set; } = true;
+
+    private string searchTerm = string.Empty;
+
+    private IEnumerable<Manager> GetFreeManagers() =>
+        Managers
+            .Where(manager => manager.BranchId is null && manager.WarehouseId is null)
+            .Where(MatchesSearch)
+            .OrderBy(manager => manager.Name);
+
+    private IEnumerable<Manager> GetAssignedManagers() =>
+        Managers
+            .Where(IsAssigned)
+            .Where(manager => CurrentManager?.Id is null || manager.Id != CurrentManager.Id)
+            .Where(manager => manager.Id is null || !SelectedManagerIds.Contains(manager.Id.Value))
+            .Where(manager => !IsAtCurrentLocation(manager))
+            .Where(MatchesSearch)
+            .OrderBy(manager => manager.Name);
+
+    private bool MatchesSearch(Manager manager) =>
+        string.IsNullOrWhiteSpace(searchTerm)
+        || manager.Name.Contains(searchTerm.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsAssigned(Manager manager) =>
+        manager.BranchId is not null || manager.WarehouseId is not null;
+
+    private bool IsAtCurrentLocation(Manager manager) =>
+        manager.EmploymentLocation == LocationType
+        && manager.LocationId.ToString() == LocationId;
+
+    private static string GetManagerLocation(Manager manager) =>
+        manager.BranchId is int branchId
+            ? $"Branch #{branchId}"
+            : $"Warehouse #{manager.WarehouseId}";
+
+    private string GetTargetLocationName() =>
+        string.IsNullOrWhiteSpace(LocationName)
+            ? $"{LocationType} #{LocationId ?? "new"}"
+            : LocationName;
+
+    private async Task SelectManagerAsync(Manager selectedManager)
+    {
+        var confirmationParameters = new DialogParameters
+        {
+            [nameof(ManagerSelectionConfirmationDialog.NewManager)] = selectedManager,
+            [nameof(ManagerSelectionConfirmationDialog.CurrentManager)] = CurrentManager,
+            [nameof(ManagerSelectionConfirmationDialog.LocationName)] = GetTargetLocationName(),
+            [nameof(ManagerSelectionConfirmationDialog.CanDismissCurrentManager)] = CanDismissCurrentManager
+        };
+
+        var confirmationDialog = await DialogService.ShowAsync<ManagerSelectionConfirmationDialog>(
+            "Confirm manager assignment",
+            confirmationParameters);
+        var confirmation = await confirmationDialog.Result;
+
+        if (confirmation is not { Canceled: false, Data: OldManagerAction oldManagerAction })
+        {
+            return;
+        }
+
+        var requests = new List<ManagerModificationRequest>();
+
+        if (IsAssigned(selectedManager))
+        {
+            var currentLocationType = selectedManager.BranchId is not null
+                ? EmploymentLocation.Branch
+                : EmploymentLocation.Warehouse;
+            var currentLocationId = (selectedManager.BranchId ?? selectedManager.WarehouseId)!.Value;
+
+            var recursiveParameters = new DialogParameters
+            {
+                [nameof(Managers)] = Managers,
+                [nameof(LocationType)] = currentLocationType,
+                [nameof(LocationId)] = currentLocationId.ToString(),
+                [nameof(LocationName)] = GetManagerLocation(selectedManager),
+                [nameof(CurrentManager)] = selectedManager,
+                [nameof(SelectedManagerIds)] = SelectedManagerIds.Append(selectedManager.Id!.Value).ToArray(),
+                [nameof(CanDismissCurrentManager)] = false
+            };
+
+            var recursiveDialog = await DialogService.ShowAsync<ManagerSelectionDialog>(
+                "Assign a replacement manager",
+                recursiveParameters);
+            var recursiveResult = await recursiveDialog.Result;
+
+            if (recursiveResult is not { Canceled: false, Data: List<ManagerModificationRequest> recursiveRequests })
+            {
+                MudDialog.Cancel();
+                return;
+            }
+
+            requests.AddRange(recursiveRequests);
+        }
+
+        requests.Add(new ManagerModificationRequest(
+            LocationType,
+            LocationId,
+            selectedManager.Id!.Value,
+            oldManagerAction));
+
+        MudDialog.Close(DialogResult.Ok(requests));
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

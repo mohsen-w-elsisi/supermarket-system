@@ -1,0 +1,126 @@
+@page "/executive/branches"
+@inject NavigationManager Navigation
+@using SupermarketSystem.Components.Shared
+@using SupermarketSystem.Entities
+@inject IDialogService DialogService
+@layout SupermarketSystem.Components.Layouts.ExecutiveLayout
+
+<PageHeaderBar Title="Branches" />
+
+<MudStack Spacing="4" Class="mt-4 px-2">
+    <MudGrid Spacing="3">
+        <KPICard Title="Operational Branches" Value="@OperationalBranchCount.ToString()" />
+    </MudGrid>
+
+    @if (!string.IsNullOrWhiteSpace(actionMessage))
+    {
+        <MudAlert Severity="@actionSeverity" Variant="Variant.Outlined" Dense="true">
+            @actionMessage
+        </MudAlert>
+    }
+
+    <MudTable T="global::Branch" Items="@branches" Hover Dense OnRowClick="HandleBranchRowClick">
+        <HeaderContent>
+            <MudTh>Location</MudTh>
+            <MudTh>Manager</MudTh>
+            <MudTh>Operational Status</MudTh>
+            <MudTh>Sales</MudTh>
+            <MudTh>Value of Items in Stock</MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+
+        <RowTemplate Context="branch">
+            <MudTd DataLabel="Location">@branch.Location</MudTd>
+            <MudTd DataLabel="Manager">@GetManagerName(branch.ManagerId)</MudTd>
+            <MudTd DataLabel="Operational Status">
+                @if (branch.IsOperational)
+                {
+                    <MudChip T="string" Color="Color.Success" Variant="Variant.Outlined">Operational</MudChip>
+                }
+                else
+                {
+                    <MudTooltip Text="Reason goes here">
+                        <MudChip T="string" Color="Color.Error" Variant="Variant.Outlined">Non-operational</MudChip>
+                    </MudTooltip>
+                }
+            </MudTd>
+            <MudTd DataLabel="Sales">$@branchFigures[branch.Id].Sales.ToString("N2")</MudTd>
+            <MudTd DataLabel="Value of Items in Stock">$@branchFigures[branch.Id].StockValue.ToString("N2")</MudTd>
+            <MudTd DataLabel="Actions" @onclick:stopPropagation="true">
+                <MudMenu Icon="@Icons.Material.Filled.MoreVert" Color="Color.Default" Size="Size.Small">
+                    <MudMenuItem
+                    OnClick="@(() => AssignManager(branch))"
+                    Label="Assign manager" Icon="@Icons.Material.Filled.PersonAdd" />
+                    <MudMenuItem OnClick="@(() => openBranchPage(branch.Id))" Label="View details"
+                                 Icon="@Icons.Material.Filled.Visibility" />
+                    <MudMenuItem
+                    OnClick="@(() => ShowActionMessage($"Closing {branch.Location} is not implemented yet.", Severity.Error))"
+                    Label="Close branch" Icon="@Icons.Material.Filled.Close" IconColor="Color.Error"
+                    Style="color: var(--mud-palette-error);" />
+                </MudMenu>
+            </MudTd>
+        </RowTemplate>
+
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2">No branches found.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudStack>
+
+@code {
+    private readonly ExecutiveBranchesData viewData = ExecutiveBranchesViewData.Create();
+    private IReadOnlyList<global::Branch> branches => viewData.Branches;
+    private IReadOnlyDictionary<int, (decimal Sales, decimal StockValue)> branchFigures => viewData.BranchFigures;
+    private IReadOnlyList<Manager> managers => viewData.Managers;
+
+    private string? actionMessage;
+    private Severity actionSeverity = Severity.Info;
+
+    private int OperationalBranchCount => branches.Count(branch => branch.IsOperational);
+
+    private void ShowActionMessage(string message, Severity severity = Severity.Info)
+    {
+        actionMessage = message;
+        actionSeverity = severity;
+    }
+
+    private string GetManagerName(int managerId) =>
+        managers.FirstOrDefault(manager => manager.Id == managerId)?.Name ?? "Unassigned";
+
+    private async Task AssignManager(global::Branch branch)
+    {
+        var currentManager = managers.FirstOrDefault(manager => manager.Id == branch.ManagerId);
+        var parameters = new DialogParameters
+        {
+            [nameof(ManagerSelectionDialog.Managers)] = managers,
+            [nameof(ManagerSelectionDialog.LocationType)] = EmploymentLocation.Branch,
+            [nameof(ManagerSelectionDialog.LocationId)] = branch.Id.ToString(),
+            [nameof(ManagerSelectionDialog.LocationName)] = branch.Location,
+            [nameof(ManagerSelectionDialog.CurrentManager)] = currentManager
+        };
+
+        var dialog = await DialogService.ShowAsync<ManagerSelectionDialog>(
+            $"Assign manager to {branch.Location}",
+            parameters);
+        var result = await dialog.Result;
+
+        if (result is { Canceled: false, Data: List<ManagerModificationRequest> requests })
+        {
+            ShowActionMessage(
+                $"Prepared {requests.Count} manager modification(s) for {branch.Location}. Saving is not connected yet.");
+        }
+    }
+
+    private void openBranchPage(int id)
+    {
+        Navigation.NavigateTo($"/branch/{id}");
+    }
+
+    private void HandleBranchRowClick(TableRowClickEventArgs<global::Branch> args)
+    {
+        if (args.Item is { } branch)
+        {
+            openBranchPage(branch.Id);
+        }
+    }
+}
