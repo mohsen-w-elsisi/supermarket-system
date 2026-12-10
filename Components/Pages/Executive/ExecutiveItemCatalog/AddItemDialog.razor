@@ -1,0 +1,92 @@
+@using System.ComponentModel.DataAnnotations
+@using SupermarketSystem.Entities
+
+<MudDialog>
+    <DialogContent>
+        <EditForm EditContext="@editContext">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <MudTextField T="string" @bind-Value="validationModel.Name" For="@(() => validationModel.Name)"
+                          Label="Item Name" Variant="Variant.Outlined" Required="true" />
+
+            <MudNumericField T="decimal" @bind-Value="validationModel.Price" For="@(() => validationModel.Price)"
+                             Label="Price" Variant="Variant.Outlined" Min="0.01m" Required="true" />
+
+            <MudSelect T="Supplier" @bind-Value="validationModel.Supplier" For="@(() => validationModel.Supplier)"
+                       Label="Supplier" Variant="Variant.Outlined" Required="true">
+                @foreach (var supplier in validationModel.Suppliers)
+                {
+                    <MudSelectItem T="Supplier" Value="@supplier">
+                        @supplier.Name
+                    </MudSelectItem>
+                }
+            </MudSelect>
+        </EditForm>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Submit">
+            Add Item
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter, EditorRequired]
+    public List<Supplier> suppliers { get; set; } = [];
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    private ItemFormModel validationModel = default!;
+    private EditContext editContext = default!;
+
+    protected override void OnInitialized()
+    {
+        validationModel = new ItemFormModel(suppliers);
+        editContext = new EditContext(validationModel);
+    }
+
+    private void Submit()
+    {
+        if (!editContext.Validate())
+            return;
+
+        var item = new ItemDraft(
+            validationModel.Name.Trim(),
+            validationModel.Price,
+            validationModel.Supplier);
+
+        MudDialog.Close(DialogResult.Ok(item));
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+
+    public sealed record ItemDraft(string Name, decimal Price, Supplier Supplier);
+
+    private sealed class ItemFormModel(List<Supplier> suppliers) : IValidatableObject
+    {
+        public List<Supplier> Suppliers { get; } = suppliers;
+
+        [Required]
+        public string Name { get; set; } = string.Empty;
+
+        [Range(0.01, double.MaxValue, ErrorMessage = "Price must be greater than 0.")]
+        public decimal Price { get; set; }
+
+        [Required]
+        public Supplier Supplier { get; set; } = null!;
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (Supplier is null || !Suppliers.Contains(Supplier))
+            {
+                yield return new ValidationResult(
+                    "Select a valid supplier.",
+                    [nameof(Supplier)]);
+            }
+        }
+    }
+}

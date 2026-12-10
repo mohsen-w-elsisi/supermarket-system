@@ -1,0 +1,64 @@
+@page "/executive/item-catalog"
+@using SupermarketSystem.Components.Shared
+@using SupermarketSystem.Entities
+@inject IDialogService DialogService
+@layout SupermarketSystem.Components.Layouts.ExecutiveLayout
+
+<PageHeaderBar Title="Item Catalog" ButtonText="Add Item" ButtonIcon="@Icons.Material.Filled.Add"
+               OnButtonClick="AddItem" />
+
+<MudStack Spacing="4" Class="mt-4 px-2">
+    <MudGrid Spacing="3">
+        <KPICard Title="Total Items" Value="@Items.Count.ToString()" />
+    </MudGrid>
+
+    <MudTable T="Item" Items="@Items" Hover Dense>
+        <HeaderContent>
+            <MudTh>Name</MudTh>
+            <MudTh>Price</MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+
+        <RowTemplate Context="item">
+            <MudTd DataLabel="Name">@item.Name</MudTd>
+            <MudTd DataLabel="Price">$@item.Price.ToString("N2")</MudTd>
+            <MudTd DataLabel="Actions">
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" ButtonType="ButtonType.Button" Color="Color.Error"
+                               OnClick="@(() => DeleteItem(item))" />
+            </MudTd>
+        </RowTemplate>
+
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2">No items in the catalog.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudStack>
+
+@code {
+    private List<Item> Items { get; set; } = new List<Item>();
+    private List<Supplier> Suppliers { get; set; } = new()
+    {
+        new Supplier(1, "Fresh Foods Co."),
+        new Supplier(2, "Metro Wholesale"),
+        new Supplier(3, "Green Valley Farms")
+    };
+
+    private void DeleteItem(Item item)
+    {
+        // Implement the logic to delete the item from the catalog
+    }
+
+    private async Task AddItem()
+    {
+        var parameters = new DialogParameters
+        {
+            [nameof(AddItemDialog.suppliers)] = Suppliers
+        };
+        var dialogRef = await DialogService.ShowAsync<AddItemDialog>("Add Item", parameters);
+        var result = await dialogRef.Result;
+
+        Console.WriteLine("should open thingy");
+
+        // implement rest later
+    }
+}

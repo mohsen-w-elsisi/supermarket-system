@@ -1,9 +1,11 @@
 <MudAppBar Elevation="1" Color="Color.Transparent">
     <MudText Typo="Typo.h5">@Title</MudText>
-    @if (ChildContent is not null)
-    {
+    @if (ButtonText is not null)
+    {  
         <MudSpacer />
-        @ChildContent
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="@OnButtonClick" StartIcon="@ButtonIcon">
+            @ButtonText
+        </MudButton>
     }
 </MudAppBar>
 
@@ -12,5 +14,11 @@
     public string Title { get; set; } = string.Empty;
 
     [Parameter]
-    public RenderFragment? ChildContent { get; set; }
+    public string? ButtonText { get; set; }
+
+    [Parameter]
+    public EventCallback OnButtonClick { get; set; }
+
+    [Parameter]
+    public string ButtonIcon { get; set; }
 }
