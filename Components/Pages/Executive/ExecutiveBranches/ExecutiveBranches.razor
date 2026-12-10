@@ -6,7 +6,7 @@
 @inject IDialogService DialogService
 @layout SupermarketSystem.Components.Layouts.ExecutiveLayout
 
-<PageHeaderBar Title="Branches" />
+<PageHeaderBar Title="Branches" ButtonText="Add Branch" ButtonIcon="@Icons.Material.Filled.Add" OnButtonClick="AddBranch" />
 
 <MudStack Spacing="4" Class="mt-4 px-2">
     <MudGrid Spacing="3">
@@ -123,5 +123,14 @@
         {
             openBranchPage(branch.Id);
         }
+    }
+
+    private void AddBranch()
+    {
+        var parameters = new DialogParameters
+        {
+            [nameof(AddBranchDialog.Managers)] = managers
+        };
+        DialogService.ShowAsync<AddBranchDialog>("Add a new branch", parameters);
     }
 }
