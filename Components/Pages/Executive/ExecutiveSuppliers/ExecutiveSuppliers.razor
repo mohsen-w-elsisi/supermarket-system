@@ -1,0 +1,90 @@
+@page "/executive/suppliers"
+@using SupermarketSystem.Components.Shared
+@using SupermarketSystem.Entities
+@inject IDialogService DialogService
+@layout SupermarketSystem.Components.Layouts.ExecutiveLayout
+
+<PageHeaderBar Title="Suppliers" ButtonText="Add Supplier" ButtonIcon="@Icons.Material.Filled.Add"
+               OnButtonClick="AddSupplier" />
+
+<MudStack Spacing="4" Class="mt-4 px-2">
+    <MudTable T="SupplierSummary" Items="@suppliers" Hover Dense OnRowClick="HandleSupplierRowClick">
+        <HeaderContent>
+            <MudTh>Supplier</MudTh>
+            <MudTh>Items Supplied</MudTh>
+            <MudTh>Requests Fulfilled Last Month</MudTh>
+            <MudTh>View Items</MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+
+        <RowTemplate Context="supplier">
+            <MudTd DataLabel="Supplier">@supplier.Supplier.Name</MudTd>
+            <MudTd DataLabel="Items Supplied">@supplier.Items.Count.ToString("N0")</MudTd>
+            <MudTd DataLabel="Requests Fulfilled Last Month">@supplier.FulfilledRequestsLastMonth.ToString("N0")</MudTd>
+            <MudTd DataLabel="View Items" @onclick:stopPropagation="true">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+                           OnClick="@(() => ShowSupplierItemsAsync(supplier))">
+                    View items
+                </MudButton>
+            </MudTd>
+            <MudTd DataLabel="Actions" @onclick:stopPropagation="true">
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" ButtonType="ButtonType.Button" Color="Color.Error"
+                               title="@($"Delete {supplier.Supplier.Name}")" OnClick="@(() => DeleteSupplier(supplier))" />
+            </MudTd>
+        </RowTemplate>
+
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2">No suppliers found.</MudText>
+        </NoRecordsContent>
+    </MudTable>
+</MudStack>
+
+@code {
+    private readonly List<SupplierSummary> suppliers =
+    [
+        new(new Supplier(1, "Fresh Foods Co."),
+            ["Apples", "Bananas", "Oranges", "Tomatoes"],
+            8),
+        new(new Supplier(2, "Metro Wholesale"),
+            ["Rice", "Cooking Oil", "Flour"],
+            5),
+        new(new Supplier(3, "Green Valley Farms"),
+            ["Lettuce", "Carrots", "Potatoes", "Onions", "Spinach"],
+            11)
+    ];
+
+    private int NextSupplierId => suppliers.Count == 0
+        ? 1
+        : suppliers.Max(supplier => supplier.Supplier.Id) + 1;
+
+    private async Task AddSupplier()
+    {
+        var dialog = await DialogService.ShowAsync<AddSupplierDialog>("Add Supplier");
+        var result = await dialog.Result;
+
+        if (result is { Canceled: false, Data: string name })
+        {
+            suppliers.Add(new SupplierSummary(new Supplier(NextSupplierId, name), [], 0));
+        }
+    }
+
+    private void DeleteSupplier(SupplierSummary supplier) => suppliers.Remove(supplier);
+
+    private Task HandleSupplierRowClick(TableRowClickEventArgs<SupplierSummary> args) =>
+        args.Item is { } supplier
+            ? ShowSupplierItemsAsync(supplier)
+            : Task.CompletedTask;
+
+    private async Task ShowSupplierItemsAsync(SupplierSummary supplier)
+    {
+        var parameters = new DialogParameters
+        {
+            [nameof(SupplierItemsDialog.Supplier)] = supplier.Supplier,
+            [nameof(SupplierItemsDialog.Items)] = supplier.Items
+        };
+
+        await DialogService.ShowAsync<SupplierItemsDialog>(
+            $"Items supplied by {supplier.Supplier.Name}",
+            parameters);
+    }
+}

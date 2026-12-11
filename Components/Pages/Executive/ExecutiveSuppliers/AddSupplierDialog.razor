@@ -1,0 +1,31 @@
+<MudDialog>
+    <DialogContent>
+        <MudTextField T="string" @bind-Value="name" Label="Supplier name" Placeholder="Enter a supplier name"
+                      Required="true" RequiredError="A supplier name is required." Variant="Variant.Outlined" Immediate="true" />
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="Cancel">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@string.IsNullOrWhiteSpace(name)"
+                   OnClick="Add">
+            Add Supplier
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    private string name = string.Empty;
+
+    private void Add()
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return;
+
+        MudDialog.Close(DialogResult.Ok(name.Trim()));
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

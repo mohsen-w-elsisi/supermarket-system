@@ -1,0 +1,38 @@
+@using SupermarketSystem.Entities
+
+<MudDialog>
+    <DialogContent>
+
+        @if (Items.Count == 0)
+        {
+            <MudText Typo="Typo.body2">This supplier does not have any listed items.</MudText>
+        }
+        else
+        {
+            <MudList T="string" ReadOnly="true">
+                @foreach (var item in Items)
+                {
+                    <MudListItem T="string">@item</MudListItem>
+                }
+            </MudList>
+
+        }
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="Close">Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public Supplier Supplier { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Items { get; set; } = [];
+
+    private void Close() => MudDialog.Close();
+}
