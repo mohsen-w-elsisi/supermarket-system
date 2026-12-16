@@ -3,8 +3,7 @@ namespace SupermarketSystem.DTOs;
 using SupermarketSystem.Entities;
 
 public sealed record ManagerModificationRequest(
-    EmploymentLocationType LocationType,
-    string? LocationId,
+    EmploymentLocationId LocationId,
     int NewManagerId,
     OldManagerAction OldManagerAction
 );

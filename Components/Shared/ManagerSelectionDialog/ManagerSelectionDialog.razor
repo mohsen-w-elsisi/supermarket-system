@@ -65,10 +65,7 @@
     public IReadOnlyList<Manager> Managers { get; set; } = [];
 
     [Parameter, EditorRequired]
-    public EmploymentLocationType LocationType { get; set; }
-
-    [Parameter]
-    public string? LocationId { get; set; }
+    public EmploymentLocationId LocationId { get; set; }
 
     [Parameter]
     public string LocationName { get; set; } = string.Empty;
@@ -86,7 +83,7 @@
 
     private IEnumerable<Manager> GetFreeManagers() =>
         Managers
-            .Where(manager => manager.BranchId is null && manager.WarehouseId is null)
+            .Where(manager => manager.EmploymentLocationId is null)
             .Where(MatchesSearch)
             .OrderBy(manager => manager.Name);
 
@@ -104,20 +101,29 @@
         || manager.Name.Contains(searchTerm.Trim(), StringComparison.OrdinalIgnoreCase);
 
     private static bool IsAssigned(Manager manager) =>
-        manager.BranchId is not null || manager.WarehouseId is not null;
+        manager.EmploymentLocationId is not null;
 
     private bool IsAtCurrentLocation(Manager manager) =>
-        manager.LocationType == LocationType
-        && manager.LocationId.ToString() == LocationId;
+        manager.EmploymentLocationId == LocationId;
 
-    private static string GetManagerLocation(Manager manager) =>
-        manager.BranchId is int branchId
-            ? $"Branch #{branchId}"
-            : $"Warehouse #{manager.WarehouseId}";
+    private static string GetManagerLocation(Manager manager)
+    {
+        if (manager.EmploymentLocationId is not { } locationId)
+        {
+            return "Unassigned";
+        }
+
+        return locationId.Type switch
+        {
+            EmploymentLocationType.Branch => $"Branch #{locationId.Id}",
+            EmploymentLocationType.Warehouse => $"Warehouse #{locationId.Id}",
+            _ => "Unassigned"
+        };
+    }
 
     private string GetTargetLocationName() =>
         string.IsNullOrWhiteSpace(LocationName)
-            ? $"{LocationType} #{LocationId ?? "new"}"
+            ? $"{LocationId.Type} #{LocationId.Id}"
             : LocationName;
 
     private async Task SelectManagerAsync(Manager selectedManager)
@@ -144,16 +150,15 @@
 
         if (IsAssigned(selectedManager))
         {
-            var currentLocationType = selectedManager.BranchId is not null
-                ? EmploymentLocationType.Branch
-                : EmploymentLocationType.Warehouse;
-            var currentLocationId = (selectedManager.BranchId ?? selectedManager.WarehouseId)!.Value;
+            if (selectedManager.EmploymentLocationId is not { } currentLocationId)
+            {
+                return;
+            }
 
             var recursiveParameters = new DialogParameters
             {
                 [nameof(Managers)] = Managers,
-                [nameof(LocationType)] = currentLocationType,
-                [nameof(LocationId)] = currentLocationId.ToString(),
+                [nameof(LocationId)] = currentLocationId,
                 [nameof(LocationName)] = GetManagerLocation(selectedManager),
                 [nameof(CurrentManager)] = selectedManager,
                 [nameof(SelectedManagerIds)] = SelectedManagerIds.Append(selectedManager.Id!.Value).ToArray(),
@@ -175,7 +180,6 @@
         }
 
         requests.Add(new ManagerModificationRequest(
-            LocationType,
             LocationId,
             selectedManager.Id!.Value,
             oldManagerAction));

@@ -34,7 +34,7 @@
                 }
             }
 
-            @if (NewManager.BranchId is not null || NewManager.WarehouseId is not null)
+            @if (NewManager.EmploymentLocationId is not null)
             {
                 <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined">
                     @GetNewManagerCurrentLocation() will need a replacement manager. You will be asked to select one next.
@@ -69,10 +69,20 @@
 
     private OldManagerAction selectedAction = OldManagerAction.Leave;
 
-    private string GetNewManagerCurrentLocation() =>
-        NewManager.BranchId is int branchId
-            ? $"Branch #{branchId}"
-            : $"Warehouse #{NewManager.WarehouseId}";
+    private string GetNewManagerCurrentLocation()
+    {
+        if (NewManager.EmploymentLocationId is not { } locationId)
+        {
+            return "Unassigned";
+        }
+
+        return locationId.Type switch
+        {
+            EmploymentLocationType.Branch => $"Branch #{locationId.Id}",
+            EmploymentLocationType.Warehouse => $"Warehouse #{locationId.Id}",
+            _ => "Unassigned"
+        };
+    }
 
     private void Confirm() =>
         MudDialog.Close(DialogResult.Ok(

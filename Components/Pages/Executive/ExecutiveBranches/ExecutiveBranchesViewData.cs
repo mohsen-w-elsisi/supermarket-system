@@ -25,16 +25,12 @@ internal static class ExecutiveBranchesViewData
 
         IReadOnlyList<Manager> managers =
         [
-            new(101, "Alex Morgan", 5_000m, EmploymentLocationType.Branch, 1),
-            new(102, "Jordan Lee", 5_000m, EmploymentLocationType.Branch, 2),
-            new(103, "Taylor Kim", 5_000m, EmploymentLocationType.Branch, 3),
-            new(104, "Sam Patel", 5_000m, EmploymentLocationType.Branch, 4),
-            new(105, "Casey Brooks", 5_500m, EmploymentLocationType.Warehouse, 1),
-            new Manager(106, "Morgan Reed", 4_800m, EmploymentLocationType.Branch, 0)
-            {
-                BranchId = null,
-                WarehouseId = null
-            }
+            new(101, "Alex Morgan", 5_000m, new EmploymentLocationId(EmploymentLocationType.Branch, 1)),
+            new(102, "Jordan Lee", 5_000m, new EmploymentLocationId(EmploymentLocationType.Branch, 2)),
+            new(103, "Taylor Kim", 5_000m, new EmploymentLocationId(EmploymentLocationType.Branch, 3)),
+            new(104, "Sam Patel", 5_000m, new EmploymentLocationId(EmploymentLocationType.Branch, 4)),
+            new(105, "Casey Brooks", 5_500m, new EmploymentLocationId(EmploymentLocationType.Warehouse, 1)),
+            new Manager(106, "Morgan Reed", 4_800m, null)
         ];
 
         return new ExecutiveBranchesData(branches, branchFigures, managers);

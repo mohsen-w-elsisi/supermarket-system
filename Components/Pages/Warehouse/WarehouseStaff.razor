@@ -4,21 +4,23 @@
 
 @layout SupermarketSystem.Components.Layouts.WarehouseLayout
 
-<StaffView Employees="employees" LocationId="warehouseId" LocationType="EmploymentLocationType.Warehouse" />
+<StaffView Employees="employees" LocationId="locationId" />
 
 @code {
     [Parameter]
     public int warehouseId { get; set; }
 
     private readonly List<Employee> employees = [];
+    private EmploymentLocationId locationId;
 
     protected override void OnInitialized()
     {
+        locationId = new EmploymentLocationId(EmploymentLocationType.Warehouse, warehouseId);
         employees.AddRange(
         [
-            new Manager(1, "Alex Morgan", 72000m, EmploymentLocationType.Warehouse, warehouseId),
-            new DeliveryMan(2, "Taylor Kim", 51000m, EmploymentLocationType.Warehouse, warehouseId, "Delivery van"),
-            new Otherstaff(3, "Jordan Lee", 48500m, EmploymentLocationType.Warehouse, warehouseId)
+            new Manager(1, "Alex Morgan", 72000m, locationId),
+            new DeliveryMan(2, "Taylor Kim", 51000m, locationId, "Delivery van"),
+            new Otherstaff(3, "Jordan Lee", 48500m, locationId)
         ]);
     }
 }

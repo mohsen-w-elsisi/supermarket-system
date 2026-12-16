@@ -95,8 +95,7 @@
         var parameters = new DialogParameters
         {
             [nameof(ManagerSelectionDialog.Managers)] = managers,
-            [nameof(ManagerSelectionDialog.LocationType)] = EmploymentLocationType.Warehouse,
-            [nameof(ManagerSelectionDialog.LocationId)] = warehouse.Id.ToString(),
+            [nameof(ManagerSelectionDialog.LocationId)] = warehouse.EmploymentLocationId,
             [nameof(ManagerSelectionDialog.LocationName)] = warehouse.Location,
             [nameof(ManagerSelectionDialog.CurrentManager)] = currentManager
         };
@@ -128,10 +127,6 @@
 
     private void AddWarehouse()
     {
-        var parameters = new DialogParameters
-        {
-            [nameof(AddWarehouseDialog.Managers)] = managers
-        };
-        DialogService.ShowAsync<AddWarehouseDialog>("Add a new warehouse", parameters);
+        DialogService.ShowAsync<AddWarehouseDialog>("Add a new warehouse");
     }
 }

@@ -49,10 +49,7 @@
     private IMudDialogInstance MudDialog { get; set; } = null!;
 
     [Parameter, EditorRequired]
-    public int LocationId { get; set; }
-
-    [Parameter, EditorRequired]
-    public EmploymentLocationType LocationType { get; set; }
+    public EmploymentLocationId LocationId { get; set; }
 
     private readonly EmployeeFormModel model = new();
 
@@ -67,9 +64,9 @@
         return model.Type switch
         {
             EmployeeType.DeliveryMan when !string.IsNullOrWhiteSpace(model.Vehicle) =>
-                new DeliveryMan(null, name, model.Salary, LocationType, LocationId, model.Vehicle.Trim()),
+                new DeliveryMan(null, name, model.Salary, LocationId, model.Vehicle.Trim()),
             EmployeeType.OtherStaff =>
-                new Otherstaff(null, name, model.Salary, LocationType, LocationId),
+                new Otherstaff(null, name, model.Salary, LocationId),
             _ => throw new InvalidOperationException("The employee form is not valid.")
         };
     }

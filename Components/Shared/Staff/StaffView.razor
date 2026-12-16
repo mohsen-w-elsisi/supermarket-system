@@ -34,10 +34,7 @@
     public IReadOnlyList<Employee> Employees { get; set; } = [];
 
     [Parameter, EditorRequired]
-    public int LocationId { get; set; }
-
-    [Parameter, EditorRequired]
-    public EmploymentLocationType LocationType { get; set; }
+    public EmploymentLocationId LocationId { get; set; }
 
     private string? statusMessage;
 
@@ -45,8 +42,7 @@
     {
         var parameters = new DialogParameters
         {
-            [nameof(AddEmployeeDialog.LocationId)] = LocationId,
-            [nameof(AddEmployeeDialog.LocationType)] = LocationType
+            [nameof(AddEmployeeDialog.LocationId)] = LocationId
         };
         var dialog = await DialogService.ShowAsync<AddEmployeeDialog>("Add employee", parameters);
         var result = await dialog.Result;

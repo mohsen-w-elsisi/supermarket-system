@@ -1,5 +1,7 @@
 namespace SupermarketSystem.Entities;
 
+public record struct EmploymentLocationId(EmploymentLocationType Type, int Id);
+
 public record EmploymentLocation(
     int Id,
     string Location,
@@ -8,6 +10,8 @@ public record EmploymentLocation(
     EmploymentLocationType Type
 )
 {
+    public EmploymentLocationId EmploymentLocationId => new(Type, Id);
+
     public Branch ToBranch() => Type == EmploymentLocationType.Branch
         ? new Branch(Id, Location, ManagerId, IsOperational)
         : throw new InvalidOperationException("EmploymentLocation is not a Branch");

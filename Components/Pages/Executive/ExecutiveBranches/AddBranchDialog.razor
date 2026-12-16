@@ -1,8 +1,6 @@
 @namespace SupermarketSystem.Components.Pages
 
 
-@inject IDialogService DialogService
-
 <MudDialog>
     <DialogContent>
         <MudStack Spacing="3">
@@ -11,17 +9,6 @@
             <MudTextField T="string" @bind-Value="location" Label="Branch location"
                           Placeholder="Enter the branch address or location" Required="true"
                           RequiredError="A branch location is required." Variant="Variant.Outlined" Immediate="true" />
-
-            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
-                <MudButton Variant="Variant.Outlined" Color="Color.Primary"
-                           Disabled="@string.IsNullOrWhiteSpace(location)" OnClick="ChooseManagerAsync">
-                    @(managerRequests.Count == 0 ? "Assign manager (optional)" : "Change manager")
-                </MudButton>
-                @if (managerRequests.Count > 0)
-                {
-                    <MudText Typo="Typo.body2">@GetSelectedManagerLabel()</MudText>
-                }
-            </MudStack>
         </MudStack>
     </DialogContent>
 
@@ -38,40 +25,7 @@
     [CascadingParameter]
     private IMudDialogInstance MudDialog { get; set; } = null!;
 
-    [Parameter, EditorRequired]
-    public IReadOnlyList<Manager> Managers { get; set; } = [];
-
     private string location = string.Empty;
-    private List<ManagerModificationRequest> managerRequests = [];
-
-    private async Task ChooseManagerAsync()
-    {
-        var parameters = new DialogParameters
-        {
-            [nameof(ManagerSelectionDialog.Managers)] = Managers,
-            [nameof(ManagerSelectionDialog.LocationType)] = EmploymentLocationType.Branch,
-            [nameof(ManagerSelectionDialog.LocationId)] = null,
-            [nameof(ManagerSelectionDialog.LocationName)] = location.Trim()
-        };
-
-        var dialog = await DialogService.ShowAsync<ManagerSelectionDialog>(
-            "Assign a branch manager",
-            parameters);
-        var result = await dialog.Result;
-
-        if (result is { Canceled: false, Data: List<ManagerModificationRequest> requests })
-        {
-            managerRequests = requests;
-        }
-    }
-
-    private string GetSelectedManagerLabel()
-    {
-        var assignedManagerId = managerRequests.LastOrDefault(request =>
-            request.LocationType == EmploymentLocationType.Branch && request.LocationId is null)?.NewManagerId;
-        var manager = Managers.FirstOrDefault(candidate => candidate.Id == assignedManagerId);
-        return manager is null ? "Manager selected" : $"Manager: {manager.Name}";
-    }
 
     private void CreateBranch()
     {
@@ -80,7 +34,7 @@
             return;
         }
 
-        MudDialog.Close(DialogResult.Ok((location.Trim(), managerRequests)));
+        MudDialog.Close(DialogResult.Ok(location.Trim()));
     }
 
     private void Cancel() => MudDialog.Cancel();
