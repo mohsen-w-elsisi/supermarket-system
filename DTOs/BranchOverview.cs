@@ -1,6 +1,6 @@
-namespace SupermarketSystem.Models;
+namespace SupermarketSystem.DTOs;
 
-public sealed record BranchOverviewDto(
+public sealed record BranchOverview(
     int BranchId,
     string Location,
     int TotalEmployees,

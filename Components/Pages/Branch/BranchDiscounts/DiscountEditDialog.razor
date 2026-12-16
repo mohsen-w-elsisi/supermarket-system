@@ -1,41 +1,24 @@
-@using SupermarketSystem.Entities
+@namespace SupermarketSystem.Components.Pages
+
 <MudDialog>
     <DialogContent>
         <MudStack Spacing="3">
-            <MudNumericField T="decimal" @bind-Value="discountPercentage"
-                             Label="Discount percentage"
-                             Variant="Variant.Outlined"
-                             Min="1m"
-                             Max="100m"
-                             Step="1m"
-                             Adornment="Adornment.End"
-                             AdornmentText="%"
-                             Immediate="true"
-                             Required="true" />
+            <MudNumericField T="decimal" @bind-Value="discountPercentage" Label="Discount percentage"
+                             Variant="Variant.Outlined" Min="1m" Max="100m" Step="1m" Adornment="Adornment.End" AdornmentText="%"
+                             Immediate="true" Required="true" />
 
             <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
-                <MudAutocomplete T="Item"
-                                 Value="@selectedItem"
-                                 ValueChanged="OnItemSelected"
-                                 Text="@searchText"
-                                 TextChanged="OnSearchTextChanged"
-                                 SearchFunc="SearchAvailableItems"
-                                 ToStringFunc="@(item => item?.Name ?? string.Empty)"
-                                 Label="Add an item"
-                                 Placeholder="Start typing an item name"
-                                 Clearable="true"
-                                 CoerceText="false"
-                                 ResetValueOnEmptyText="true"
-                                 Class="flex-grow-1" />
-                <MudIconButton Icon="@Icons.Material.Filled.Add"
-                               Color="Color.Primary"
-                               aria-label="Add item"
-                               Disabled="@(!CanAddTypedItem)"
-                               OnClick="AddTypedItem" />
+                <MudAutocomplete T="Item" Value="@selectedItem" ValueChanged="OnItemSelected" Text="@searchText"
+                                 TextChanged="OnSearchTextChanged" SearchFunc="SearchAvailableItems"
+                                 ToStringFunc="@(item => item?.Name ?? string.Empty)" Label="Add an item"
+                                 Placeholder="Start typing an item name" Clearable="true" CoerceText="false"
+                                 ResetValueOnEmptyText="true" Class="flex-grow-1" />
+                <MudIconButton Icon="@Icons.Material.Filled.Add" Color="Color.Primary" aria-label="Add item"
+                               Disabled="@(!CanAddTypedItem)" OnClick="AddTypedItem" />
             </MudStack>
 
-            <MudTable T="Item" Items="@selectedItems" Dense="true" Hover="true"
-                      FixedHeader="true" Height="240px" Elevation="0">
+            <MudTable T="Item" Items="@selectedItems" Dense="true" Hover="true" FixedHeader="true" Height="240px"
+                      Elevation="0">
                 <HeaderContent>
                     <MudTh>Item</MudTh>
                     <MudTh>Old Price</MudTh>
@@ -47,10 +30,8 @@
                     <MudTd DataLabel="Old Price">$@item.Price.ToString("N2")</MudTd>
                     <MudTd DataLabel="New Price">$@GetNewPrice(item).ToString("N2")</MudTd>
                     <MudTd DataLabel="Remove">
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                                       Color="Color.Error"
-                                       aria-label="@($"Remove {item.Name}")"
-                                       OnClick="@(() => RemoveItem(item))" />
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
+                                       aria-label="@($"Remove {item.Name}")" OnClick="@(() => RemoveItem(item))" />
                     </MudTd>
                 </RowTemplate>
                 <NoRecordsContent>
@@ -62,8 +43,7 @@
 
     <DialogActions>
         <MudButton Variant="Variant.Text" OnClick="Cancel">Cancel</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary"
-                   Disabled="@(!CanSave)" OnClick="Save">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(!CanSave)" OnClick="Save">
             @(IsEdit ? "Save changes" : "Create discount")
         </MudButton>
     </DialogActions>

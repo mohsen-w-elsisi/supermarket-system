@@ -24,7 +24,7 @@ public record ExternalStockRequest(
     int? SupplierId)
     : StockRequest(Id, Status, DateCreated, DateDismissed);
 
-public record StockRequestWithContents<T>(T Request, List<QuantisedItem> Contents) where T : StockRequest;
+public record StockRequestWithItems<T>(T Request, List<QuantisedItem> Contents) where T : StockRequest;
 
 public enum StockRequestStatus
 {

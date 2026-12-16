@@ -1,7 +1,8 @@
+@namespace SupermarketSystem.Components.Pages
+
 @page "/warehouse/{warehouseId:int}/requests"
 @using SupermarketSystem.Components.Shared
-@using SupermarketSystem.Components.Shared.Inventory
-@using SupermarketSystem.Entities
+
 @inject IDialogService DialogService
 @layout SupermarketSystem.Components.Layouts.WarehouseLayout
 
@@ -119,7 +120,7 @@
         var parameters = new DialogParameters
         {
             [nameof(AddStockRequest.LocationId)] = warehouseId,
-            [nameof(AddStockRequest.LocationType)] = EmploymentLocation.Warehouse,
+            [nameof(AddStockRequest.LocationType)] = EmploymentLocationType.Warehouse,
             [nameof(AddStockRequest.AvailableItems)] = warehouseInventory
                 .Select(item => item.Item)
                 .DistinctBy(item => item.Id)

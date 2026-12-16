@@ -1,5 +1,4 @@
-@using SupermarketSystem.Entities
-@using SupermarketSystem.Components.Shared.Inventory
+@namespace SupermarketSystem.Components.Shared
 
 <MudDialog>
     <DialogContent>
@@ -26,7 +25,7 @@
     public int LocationId { get; set; }
 
     [Parameter, EditorRequired]
-    public EmploymentLocation LocationType { get; set; }
+    public EmploymentLocationType LocationType { get; set; }
 
     [Parameter, EditorRequired]
     public IReadOnlyList<Item> AvailableItems { get; set; } = [];
@@ -49,14 +48,14 @@
         var dateCreated = DateTime.UtcNow;
         StockRequest request = LocationType switch
         {
-            EmploymentLocation.Branch =>
+            EmploymentLocationType.Branch =>
                 new InternalStockRequest(null, StockRequestStatus.PendingCommitment, dateCreated, null, LocationId, null),
-            EmploymentLocation.Warehouse =>
+            EmploymentLocationType.Warehouse =>
                 new ExternalStockRequest(null, StockRequestStatus.PendingCommitment, dateCreated, null, LocationId, null),
             _ => throw new InvalidOperationException("The employment location is not valid.")
         };
 
-        MudDialog.Close(DialogResult.Ok(new StockRequestWithContents<StockRequest>(request, contents)));
+        MudDialog.Close(DialogResult.Ok(new StockRequestWithItems<StockRequest>(request, contents)));
     }
 
     private void Cancel() => MudDialog.Cancel();

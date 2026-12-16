@@ -1,6 +1,6 @@
 using SupermarketSystem.Entities;
 
-namespace SupermarketSystem.Components.Pages.Warehouse.WarehouseRequests;
+namespace SupermarketSystem.Components.Pages;
 
 internal static class WarehouseRequestsViewData
 {

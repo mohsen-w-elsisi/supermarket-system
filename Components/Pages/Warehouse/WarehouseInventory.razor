@@ -1,9 +1,10 @@
+@namespace SupermarketSystem.Components.Pages
+
 @page "/warehouse/{warehouseId:int}/inventory"
-@using SupermarketSystem.Components.Shared.Inventory
-@using SupermarketSystem.Entities
+
 @layout SupermarketSystem.Components.Layouts.WarehouseLayout
 
-<InventoryView Items="items" LocationId="warehouseId" EmploymentLocation="EmploymentLocation.Warehouse" />
+<InventoryView Items="items" LocationId="warehouseId" LocationType="EmploymentLocationType.Warehouse" />
 
 @code {
     [Parameter]

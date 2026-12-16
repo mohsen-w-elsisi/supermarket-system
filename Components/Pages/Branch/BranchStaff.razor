@@ -1,9 +1,10 @@
+@namespace SupermarketSystem.Components.Pages
+
 @page "/branch/{branchId:int}/staff"
-@using SupermarketSystem.Components.Shared.Staff
-@using SupermarketSystem.Entities
+
 @layout SupermarketSystem.Components.Layouts.BranchLayout
 
-<StaffView Employees="employees" LocationId="branchId" EmploymentLocation="EmploymentLocation.Branch" />
+<StaffView Employees="employees" LocationId="branchId" LocationType="EmploymentLocationType.Branch" />
 
 @code {
     [Parameter]
@@ -15,9 +16,9 @@
     {
         employees.AddRange(
         [
-            new Manager(1, "Alex Morgan", 72000m, EmploymentLocation.Branch, branchId),
-            new DeliveryMan(2, "Taylor Kim", 51000m, EmploymentLocation.Branch, branchId, "Delivery van"),
-            new Otherstaff(3, "Jordan Lee", 48500m, EmploymentLocation.Branch, branchId)
+            new Manager(1, "Alex Morgan", 72000m, EmploymentLocationType.Branch, branchId),
+            new DeliveryMan(2, "Taylor Kim", 51000m, EmploymentLocationType.Branch, branchId, "Delivery van"),
+            new Otherstaff(3, "Jordan Lee", 48500m, EmploymentLocationType.Branch, branchId)
         ]);
     }
 }

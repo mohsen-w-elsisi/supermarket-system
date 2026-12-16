@@ -1,6 +1,7 @@
 using SupermarketSystem.Entities;
+using SupermarketSystem.DTOs;
 
-namespace SupermarketSystem.Components.Pages.Branch.BranchDiscounts;
+namespace SupermarketSystem.Components.Pages;
 
 public static class BranchDiscountsViewData
 {

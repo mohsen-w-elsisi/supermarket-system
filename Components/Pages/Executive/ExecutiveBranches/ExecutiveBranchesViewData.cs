@@ -1,12 +1,12 @@
 using SupermarketSystem.Entities;
 
-namespace SupermarketSystem.Components.Pages.Executive.ExecutiveBranches;
+namespace SupermarketSystem.Components.Pages;
 
 internal static class ExecutiveBranchesViewData
 {
     public static ExecutiveBranchesData Create()
     {
-        IReadOnlyList<global::Branch> branches =
+        IReadOnlyList<Branch> branches =
         [
             new(1, "Downtown", 101, true),
             new(2, "Riverside", 102, true),
@@ -25,12 +25,12 @@ internal static class ExecutiveBranchesViewData
 
         IReadOnlyList<Manager> managers =
         [
-            new(101, "Alex Morgan", 5_000m, SupermarketSystem.Entities.EmploymentLocation.Branch, 1),
-            new(102, "Jordan Lee", 5_000m, SupermarketSystem.Entities.EmploymentLocation.Branch, 2),
-            new(103, "Taylor Kim", 5_000m, SupermarketSystem.Entities.EmploymentLocation.Branch, 3),
-            new(104, "Sam Patel", 5_000m, SupermarketSystem.Entities.EmploymentLocation.Branch, 4),
-            new(105, "Casey Brooks", 5_500m, SupermarketSystem.Entities.EmploymentLocation.Warehouse, 1),
-            new Manager(106, "Morgan Reed", 4_800m, SupermarketSystem.Entities.EmploymentLocation.Branch, 0)
+            new(101, "Alex Morgan", 5_000m, EmploymentLocationType.Branch, 1),
+            new(102, "Jordan Lee", 5_000m, EmploymentLocationType.Branch, 2),
+            new(103, "Taylor Kim", 5_000m, EmploymentLocationType.Branch, 3),
+            new(104, "Sam Patel", 5_000m, EmploymentLocationType.Branch, 4),
+            new(105, "Casey Brooks", 5_500m, EmploymentLocationType.Warehouse, 1),
+            new Manager(106, "Morgan Reed", 4_800m, EmploymentLocationType.Branch, 0)
             {
                 BranchId = null,
                 WarehouseId = null
@@ -42,6 +42,6 @@ internal static class ExecutiveBranchesViewData
 }
 
 internal sealed record ExecutiveBranchesData(
-    IReadOnlyList<global::Branch> Branches,
+    IReadOnlyList<Branch> Branches,
     IReadOnlyDictionary<int, (decimal Sales, decimal StockValue)> BranchFigures,
     IReadOnlyList<Manager> Managers);

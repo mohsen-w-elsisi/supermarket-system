@@ -1,3 +1,5 @@
+namespace SupermarketSystem.Entities;
+
 public record EmploymentLocation(
     int Id,
     string Location,

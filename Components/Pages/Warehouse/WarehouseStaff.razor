@@ -1,9 +1,10 @@
+@namespace SupermarketSystem.Components.Pages
+
 @page "/warehouse/{warehouseId:int}/staff"
-@using SupermarketSystem.Components.Shared.Staff
-@using SupermarketSystem.Entities
+
 @layout SupermarketSystem.Components.Layouts.WarehouseLayout
 
-<StaffView Employees="employees" LocationId="warehouseId" EmploymentLocation="EmploymentLocation.Warehouse" />
+<StaffView Employees="employees" LocationId="warehouseId" LocationType="EmploymentLocationType.Warehouse" />
 
 @code {
     [Parameter]
@@ -15,9 +16,9 @@
     {
         employees.AddRange(
         [
-            new Manager(1, "Alex Morgan", 72000m, EmploymentLocation.Warehouse, warehouseId),
-            new DeliveryMan(2, "Taylor Kim", 51000m, EmploymentLocation.Warehouse, warehouseId, "Delivery van"),
-            new Otherstaff(3, "Jordan Lee", 48500m, EmploymentLocation.Warehouse, warehouseId)
+            new Manager(1, "Alex Morgan", 72000m, EmploymentLocationType.Warehouse, warehouseId),
+            new DeliveryMan(2, "Taylor Kim", 51000m, EmploymentLocationType.Warehouse, warehouseId, "Delivery van"),
+            new Otherstaff(3, "Jordan Lee", 48500m, EmploymentLocationType.Warehouse, warehouseId)
         ]);
     }
 }

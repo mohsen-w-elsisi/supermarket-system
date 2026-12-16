@@ -1,7 +1,8 @@
+@namespace SupermarketSystem.Components.Pages
+
 @page "/executive/branches"
-@using SupermarketSystem.Components.Shared.ManagerSelectionDialog
+
 @using SupermarketSystem.Components.Shared
-@using SupermarketSystem.Entities
 @inject NavigationManager Navigation
 @inject IDialogService DialogService
 @layout SupermarketSystem.Components.Layouts.ExecutiveLayout
@@ -20,7 +21,7 @@
         </MudAlert>
     }
 
-    <MudTable T="global::Branch" Items="@branches" Hover Dense OnRowClick="HandleBranchRowClick">
+    <MudTable T="Branch" Items="@branches" Hover Dense OnRowClick="HandleBranchRowClick">
         <HeaderContent>
             <MudTh>Location</MudTh>
             <MudTh>Manager</MudTh>
@@ -70,7 +71,7 @@
 
 @code {
     private readonly ExecutiveBranchesData viewData = ExecutiveBranchesViewData.Create();
-    private IReadOnlyList<global::Branch> branches => viewData.Branches;
+    private IReadOnlyList<Branch> branches => viewData.Branches;
     private IReadOnlyDictionary<int, (decimal Sales, decimal StockValue)> branchFigures => viewData.BranchFigures;
     private IReadOnlyList<Manager> managers => viewData.Managers;
 
@@ -88,13 +89,13 @@
     private string GetManagerName(int managerId) =>
         managers.FirstOrDefault(manager => manager.Id == managerId)?.Name ?? "Unassigned";
 
-    private async Task AssignManager(global::Branch branch)
+    private async Task AssignManager(Branch branch)
     {
         var currentManager = managers.FirstOrDefault(manager => manager.Id == branch.ManagerId);
         var parameters = new DialogParameters
         {
             [nameof(ManagerSelectionDialog.Managers)] = managers,
-            [nameof(ManagerSelectionDialog.LocationType)] = EmploymentLocation.Branch,
+            [nameof(ManagerSelectionDialog.LocationType)] = EmploymentLocationType.Branch,
             [nameof(ManagerSelectionDialog.LocationId)] = branch.Id.ToString(),
             [nameof(ManagerSelectionDialog.LocationName)] = branch.Location,
             [nameof(ManagerSelectionDialog.CurrentManager)] = currentManager
@@ -117,7 +118,7 @@
         Navigation.NavigateTo($"/branch/{id}");
     }
 
-    private void HandleBranchRowClick(TableRowClickEventArgs<global::Branch> args)
+    private void HandleBranchRowClick(TableRowClickEventArgs<Branch> args)
     {
         if (args.Item is { } branch)
         {

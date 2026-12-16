@@ -1,8 +1,9 @@
+@namespace SupermarketSystem.Components.Pages
+
 @page "/executive/warehouses"
 @inject NavigationManager Navigation
 @using SupermarketSystem.Components.Shared
-@using SupermarketSystem.Components.Shared.ManagerSelectionDialog
-@using SupermarketSystem.Entities
+
 @inject IDialogService DialogService
 @layout SupermarketSystem.Components.Layouts.ExecutiveLayout
 
@@ -20,7 +21,7 @@
         </MudAlert>
     }
 
-    <MudTable T="global::Warehouse" Items="@warehouses" Hover Dense OnRowClick="HandleWarehouseRowClick">
+    <MudTable T="Warehouse" Items="@warehouses" Hover Dense OnRowClick="HandleWarehouseRowClick">
         <HeaderContent>
             <MudTh>Location</MudTh>
             <MudTh>Manager</MudTh>
@@ -70,7 +71,7 @@
 
 @code {
     private readonly ExecutiveWarehousesData viewData = ExecutiveWarehousesViewData.Create();
-    private IReadOnlyList<global::Warehouse> warehouses => viewData.Warehouses;
+    private IReadOnlyList<Warehouse> warehouses => viewData.Warehouses;
     private IReadOnlyDictionary<int, (int OrdersFulfilled, decimal StockValue)> warehouseFigures => viewData.WarehouseFigures;
     private IReadOnlyList<Manager> managers => viewData.Managers;
 
@@ -88,13 +89,13 @@
     private string GetManagerName(int managerId) =>
         managers.FirstOrDefault(manager => manager.Id == managerId)?.Name ?? "Unassigned";
 
-    private async Task AssignManager(global::Warehouse warehouse)
+    private async Task AssignManager(Warehouse warehouse)
     {
         var currentManager = managers.FirstOrDefault(manager => manager.Id == warehouse.ManagerId);
         var parameters = new DialogParameters
         {
             [nameof(ManagerSelectionDialog.Managers)] = managers,
-            [nameof(ManagerSelectionDialog.LocationType)] = EmploymentLocation.Warehouse,
+            [nameof(ManagerSelectionDialog.LocationType)] = EmploymentLocationType.Warehouse,
             [nameof(ManagerSelectionDialog.LocationId)] = warehouse.Id.ToString(),
             [nameof(ManagerSelectionDialog.LocationName)] = warehouse.Location,
             [nameof(ManagerSelectionDialog.CurrentManager)] = currentManager
@@ -117,7 +118,7 @@
         Navigation.NavigateTo($"/warehouse/{id}");
     }
 
-    private void HandleWarehouseRowClick(TableRowClickEventArgs<global::Warehouse> args)
+    private void HandleWarehouseRowClick(TableRowClickEventArgs<Warehouse> args)
     {
         if (args.Item is { } warehouse)
         {

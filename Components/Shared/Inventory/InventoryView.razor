@@ -1,5 +1,6 @@
+@namespace SupermarketSystem.Components.Shared
+
 @using SupermarketSystem.Components.Shared
-@using SupermarketSystem.Entities
 @inject IDialogService DialogService
 
 <PageHeaderBar Title="Inventory" ButtonText="Request Items" ButtonIcon="@Icons.Material.Filled.Add"
@@ -24,7 +25,7 @@
     public int LocationId { get; set; }
 
     [Parameter, EditorRequired]
-    public EmploymentLocation EmploymentLocation { get; set; }
+    public EmploymentLocationType LocationType { get; set; }
 
     private string? statusMessage;
 
@@ -35,14 +36,14 @@
         var parameters = new DialogParameters
         {
             [nameof(AddStockRequest.LocationId)] = LocationId,
-            [nameof(AddStockRequest.LocationType)] = EmploymentLocation,
+            [nameof(AddStockRequest.LocationType)] = LocationType,
             [nameof(AddStockRequest.AvailableItems)] = Items.Select(item => item.Item).DistinctBy(item => item.Id).ToArray()
         };
 
         var dialog = await DialogService.ShowAsync<AddStockRequest>("Request items", parameters);
         var result = await dialog.Result;
 
-        if (result is { Canceled: false, Data: StockRequestWithContents<StockRequest> request })
+        if (result is { Canceled: false, Data: StockRequestWithItems<StockRequest> request })
         {
             statusMessage = $"Created {request.Request.Status} {request.Request.GetType().Name} with {request.Contents.Count} contents. Saving isn't connected yet.";
         }

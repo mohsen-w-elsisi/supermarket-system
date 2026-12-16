@@ -1,7 +1,8 @@
+@namespace SupermarketSystem.Components.Pages
+
 @page "/warehouse/{warehouseId:int}"
 @page "/warehouse/{warehouseId:int}/overview"
 @using SupermarketSystem.Components.Shared
-@using SupermarketSystem.Models
 @layout SupermarketSystem.Components.Layouts.WarehouseLayout
 
 <PageHeaderBar Title="Warehouse Overview" />
@@ -27,17 +28,17 @@
     [Parameter]
     public int warehouseId { get; set; }
 
-    private WarehouseOverviewDto overview = null!;
+    private DTOs.WarehouseOverview overview = null!;
 
     protected override void OnParametersSet()
     {
-        overview = new WarehouseOverviewDto(
-            warehouseId,
-            1_451.05m,
-            128,
-            "8% increase from last month",
-            12_450m,
-            "5% decrease from last month");
+        overview = new DTOs.WarehouseOverview(
+        warehouseId,
+        1_451.05m,
+        128,
+        "8% increase from last month",
+        12_450m,
+        "5% decrease from last month");
     }
 
     private string GetWarehouseUrl(string page) => $"/warehouse/{warehouseId}/{page}";

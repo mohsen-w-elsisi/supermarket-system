@@ -1,5 +1,6 @@
-@using SupermarketSystem.Entities
-@using SupermarketSystem.Components.Shared.ManagerSelectionDialog
+@namespace SupermarketSystem.Components.Pages
+
+
 @inject IDialogService DialogService
 
 <MudDialog>
@@ -49,7 +50,7 @@
         var parameters = new DialogParameters
         {
             [nameof(ManagerSelectionDialog.Managers)] = Managers,
-            [nameof(ManagerSelectionDialog.LocationType)] = EmploymentLocation.Warehouse,
+            [nameof(ManagerSelectionDialog.LocationType)] = EmploymentLocationType.Warehouse,
             [nameof(ManagerSelectionDialog.LocationId)] = null,
             [nameof(ManagerSelectionDialog.LocationName)] = location.Trim()
         };
@@ -68,7 +69,7 @@
     private string GetSelectedManagerLabel()
     {
         var assignedManagerId = managerRequests.LastOrDefault(request =>
-            request.LocationType == EmploymentLocation.Warehouse && request.LocationId is null)?.NewManagerId;
+            request.LocationType == EmploymentLocationType.Warehouse && request.LocationId is null)?.NewManagerId;
         var manager = Managers.FirstOrDefault(candidate => candidate.Id == assignedManagerId);
         return manager is null ? "Manager selected" : $"Manager: {manager.Name}";
     }

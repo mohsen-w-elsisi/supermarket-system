@@ -1,4 +1,5 @@
-@using SupermarketSystem.Entities
+@namespace SupermarketSystem.Components.Shared
+
 @using SupermarketSystem.Components.Shared
 @inject IDialogService DialogService
 
@@ -36,7 +37,7 @@
     public int LocationId { get; set; }
 
     [Parameter, EditorRequired]
-    public EmploymentLocation EmploymentLocation { get; set; }
+    public EmploymentLocationType LocationType { get; set; }
 
     private string? statusMessage;
 
@@ -45,7 +46,7 @@
         var parameters = new DialogParameters
         {
             [nameof(AddEmployeeDialog.LocationId)] = LocationId,
-            [nameof(AddEmployeeDialog.EmploymentLocation)] = EmploymentLocation
+            [nameof(AddEmployeeDialog.LocationType)] = LocationType
         };
         var dialog = await DialogService.ShowAsync<AddEmployeeDialog>("Add employee", parameters);
         var result = await dialog.Result;

@@ -1,6 +1,7 @@
+@namespace SupermarketSystem.Components.Pages
+
 @page "/branch/{branchId:int}/overview"
 @page "/branch/{branchId:int}"
-@using SupermarketSystem.Models
 @using SupermarketSystem.Components.Shared
 @layout SupermarketSystem.Components.Layouts.BranchLayout
 
@@ -56,11 +57,11 @@
     [Parameter]
     public int branchId { get; set; }
 
-    private BranchOverviewDto overview = null!;
+    private DTOs.BranchOverview overview = null!;
 
     protected override void OnParametersSet()
     {
-        overview = new BranchOverviewDto(
+        overview = new DTOs.BranchOverview(
             branchId,
             "Location not available yet",
             3,

@@ -1,6 +1,6 @@
-namespace SupermarketSystem.Models;
+namespace SupermarketSystem.DTOs;
 
-public sealed record WarehouseOverviewDto(
+public sealed record WarehouseOverview(
     int WarehouseId,
     decimal TotalStockValue,
     int OrdersFulfilledLastMonth,

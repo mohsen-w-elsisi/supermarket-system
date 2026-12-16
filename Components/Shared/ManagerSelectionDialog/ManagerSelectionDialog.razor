@@ -1,4 +1,5 @@
-@using SupermarketSystem.Entities
+@namespace SupermarketSystem.Components.Shared
+
 @inject IDialogService DialogService
 
 <MudDialog>
@@ -64,7 +65,7 @@
     public IReadOnlyList<Manager> Managers { get; set; } = [];
 
     [Parameter, EditorRequired]
-    public EmploymentLocation LocationType { get; set; }
+    public EmploymentLocationType LocationType { get; set; }
 
     [Parameter]
     public string? LocationId { get; set; }
@@ -106,7 +107,7 @@
         manager.BranchId is not null || manager.WarehouseId is not null;
 
     private bool IsAtCurrentLocation(Manager manager) =>
-        manager.EmploymentLocation == LocationType
+        manager.LocationType == LocationType
         && manager.LocationId.ToString() == LocationId;
 
     private static string GetManagerLocation(Manager manager) =>
@@ -144,8 +145,8 @@
         if (IsAssigned(selectedManager))
         {
             var currentLocationType = selectedManager.BranchId is not null
-                ? EmploymentLocation.Branch
-                : EmploymentLocation.Warehouse;
+                ? EmploymentLocationType.Branch
+                : EmploymentLocationType.Warehouse;
             var currentLocationId = (selectedManager.BranchId ?? selectedManager.WarehouseId)!.Value;
 
             var recursiveParameters = new DialogParameters
