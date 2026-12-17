@@ -8,7 +8,7 @@
         </MudAlert>
     }
 
-    <MudTable T="Employee" Items="@Employees" Hover Dense>
+    <MudTable Items="@Employees" Hover Dense>
         <HeaderContent>
             <MudTh>Name</MudTh>
             <MudTh>Type</MudTh>
@@ -17,7 +17,7 @@
         </HeaderContent>
 
         <RowTemplate Context="employee">
-            <StaffTableRow Employee="employee" OnAssignBonus="AssignBonus" OnDismiss="Dismiss" />
+            <StaffTableRow Employee="employee" OnAssignBonus="OnAssignBonus" OnDismiss="OnDismiss" />
         </RowTemplate>
             
         <NoRecordsContent>
@@ -30,11 +30,11 @@
     [Parameter, EditorRequired]
     public IReadOnlyList<Employee> Employees { get; set; } = [];
 
+    [Parameter, EditorRequired]
+    public EventCallback<Employee> OnAssignBonus { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<Employee> OnDismiss { get; set; }
+
     private string? statusMessage;
-
-    private void AssignBonus(Employee employee) =>
-        statusMessage = $"Assign bonus for {employee.Name} isn't connected yet.";
-
-    private void Dismiss(Employee employee) =>
-        statusMessage = $"Dismissal for {employee.Name} isn't connected yet.";
 }

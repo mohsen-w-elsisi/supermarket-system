@@ -5,107 +5,294 @@ using SupermarketSystem.DTOs;
 
 // All DB operations are done through here
 
-public static class DataGateway
+public class DataGateway : IDataGateway
 {
-    public static bool AddSupplier(string name) => false;
+    // Employee
+    public Task<bool> CreateEmployee(AssignedEmployeeCreationRequest request)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool ApplyDiscountInBranch(int branchId, int discountId) => false;
+    public Task<bool> DeleteEmployee(int employeeId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<BranchOverview> BranchExecutiveSummary() => [];
+    public Task<bool> AssignBonus(Bonus bonus)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool CartAddItem(int itemId, int customerId, int quantity) => false;
+    public Task<IReadOnlyList<EmployeeAndBonus>> GetEmployeesAndBonuses(EmploymentLocationId locationId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool CartIncrementation(int itemId, int customerId, int quantityIncrementation) => false;
+    public Task<int> GetEmployeeTotal(EmploymentLocationId locationId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool CloseBranch(int branchId) => false;
+    public Task<decimal> GetMonthlyPayroll(EmploymentLocationId locationId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool CreateBranch(string location) => false;
+    // Warehouse
+    public Task<bool> CreateWarehouse(string location)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool CreateDiscountForBranch(int branchId, double amount, int id) => false;
+    public Task<bool> DeleteWarehouse(int warehouseId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool CreateInternalStockRequest(int destination, int id) => false;
+    public Task<WarehouseOverview> GetWarehouseOverview(int warehouseId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool CreateWarehouse(string location) => false;
+    public Task<IReadOnlyList<WarehouseOverview>> GetWarehouseOverviews()
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool DeleteCustomer(int customerId) => false;
+    public Task<IReadOnlyList<QuantisedItem>> GetInventoryOfWarehouse(int warehouseId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool DeleteEmployee(int employeeId) => false;
+    public Task<bool> SetWarehouseManager(int warehouseId, int managerId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool DeleteWarehouse(int warehouseId) => false;
+    // Branch
+    public Task<bool> CreateBranch(string location)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool FulfillInternalStockRequest(int requestId, int warehouse) => false;
+    public Task<bool> CloseBranch(int branchId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<object> GetActiveOnlineOrder(int customerId) => [];
+    public Task<IReadOnlyList<Branch>> GetBranch(int branchId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<object> GetActiveStockRequests(int? branchId = null) => [];
+    public Task<BranchOverview> GetBranchOverview(int branchId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<BranchOverview> GetBranchesOverview() => [];
+    public Task<IReadOnlyList<BranchOverview>> GetBranchesOverview()
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<Branch> GetBranchesThatDiscount(int discountId) => [];
+    public Task<IReadOnlyList<QuantisedItem>> GetInventoryOfBranch(int branchId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<Branch> GetBranch(int branchId) => [];
+    public Task<int> GetItemStockInBranch(int branchId, int itemId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<Customer> GetCustomer(int customerId) => [];
+    public Task<IReadOnlyList<Receipt>> GetOnlinePurchasesBranch(int branchId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<DiscountedItem> GetDiscountedItems() => [];
+    public Task<IReadOnlyList<Receipt>> GetOnSitePurchasesBranch(int branchId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<DiscountSummary> GetDiscountsItems() => [];
+    public Task<int> GetBranchTotalReceipts(int branchId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<object> GetEmployeesAndBonuses(int? branchId = null, int? warehouseId = null) => [];
+    public Task<bool> SetBranchManager(int branchId, int managerId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static int GetEmployeeTotal(int branchId) => 0;
+    // Discount
+    public Task<bool> CreateDiscountForBranch(int branchId, double amount, int discountId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<Discount> GetExistingDiscounts() => [];
+    public Task<bool> ApplyDiscountInBranch(int branchId, int discountId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<object> GetFulfillableStockRequestsWarehouse(int warehouseId) => [];
+    public Task<bool> UnapplyDiscountInBranch(int branchId, int discountId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<Item> GetItemsCustomer(int customerId) => [];
+    public Task<IReadOnlyList<Branch>> GetBranchesThatDiscount(int discountId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<Item> GetItemsInReceipt(int receiptId) => [];
+    public Task<IReadOnlyList<DiscountedItem>> GetDiscountedItems()
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<object> GetItemsQuantityBranch(int? branchId = null) => [];
+    public Task<IReadOnlyList<DiscountSummary>> GetDiscountSummaries()
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<object> GetItemsQuantityWarehouse(int warehouseId) => [];
+    public Task<IReadOnlyList<Discount>> GetExistingDiscounts()
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<Item> GetItems() => [];
+    public Task<bool> TerminateDiscount(int discountId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static int GetItemStockBranch(int? branchId = null, int? itemId = null) => 0;
+    // Customer
+    public Task<bool> DeleteCustomer(int customerId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static decimal GetItemsTotal(int customerId) => 0m;
+    public Task<Customer> GetCustomer(int customerId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<object> GetMonthlyPayrollBranch(int branchId) => [];
+    public Task<bool> UpdateCustomerLocation(int customerId, string newLocation)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<Receipt> GetOnlinePurchasesBranch(int branchId) => [];
+    public Task<bool> SetDefaultPaymentMethodForCustomer(int customerId, string newDefaultPaymentMethod)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<Receipt> GetOnSitePurchasesBranch(int branchId) => [];
+    public Task<bool> CartAddItem(int itemId, int customerId, int quantity)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<Item> GetStockRequestItems(int requestId) => [];
+    public Task<bool> CartIncrement(int itemId, int customerId, int quantityIncrementation)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<SupplierSummary> GetSuppliers() => [];
+    public Task<bool> RemoveItemFromCart(int itemId, int customerId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static int GetTotalReceipts(int? branchId = null) => 0;
+    public Task<IReadOnlyList<Item>> GetItemsCustomer(int customerId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static string GetUserType(string username) => string.Empty;
+    public Task<decimal> GetCartTotal(int customerId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool RemoveItemFromCart(int itemId, int customerId) => false;
+    public Task<OnlineOrder?> GetActiveOnlineOrder(int customerId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool RemoveSupplier(int supplierId) => false;
+    // StockRequest
+    public Task<bool> CreateInternalStockRequest(int destination, int id)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool SetBranchManager(int branchId, int managerId) => false;
+    public Task<bool> FulfillInternalStockRequest(int requestId, int warehouse)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool SetDefaultPaymentMethodCustomer(int customerId, string newDefaultPaymentMethod) => false;
+    public Task<IReadOnlyList<InternalStockRequest>> GetActiveStockRequests(int branchId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool SetDiscountDateToNow(int discountId) => false;
+    public Task<IReadOnlyList<FulfillableStockRequest>> GetFulfillableStockRequestsForWarehouse(int warehouseId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool SetPriceItem(int itemId, decimal price) => false;
+    public Task<IReadOnlyList<Item>> GetStockRequestItems(int requestId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool SetWarehouseManager(int warehouseId, int managerId) => false;
+    // Supplier
+    public Task<bool> CreateSupplier(string name)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool UnapplyDiscountInBranch(int branchId, int discountId) => false;
+    public Task<bool> RemoveSupplier(int supplierId)
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool UpdateCustomerLocation(int customerId, string newLocation) => false;
+    public Task<IReadOnlyList<SupplierSummary>> GetSuppliers()
+    {
+        throw new NotImplementedException();
+    }
 
-    public static bool UpdateUsername(int userId, string newUsername) => false;
+    // Item & Receipt
+    public Task<IReadOnlyList<Item>> GetItemCatalog()
+    {
+        throw new NotImplementedException();
+    }
 
-    public static IReadOnlyList<WarehouseOverview> WarehouseExecutiveSummary() => [];
+    public Task<IReadOnlyList<Item>> GetItemsInReceipt(int receiptId)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<bool> SetItemPrice(int itemId, decimal price)
+    {
+        throw new NotImplementedException();
+    }
+
+    // User
+    public Task<string> GetUserType(string username)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<bool> UpdateUsername(int userId, string newUsername)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<string> GetPasswordHash(int userId)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<bool> UpdatePasswordHash(int userId, string newPasswordHash)
+    {
+        throw new NotImplementedException();
+    }
 }

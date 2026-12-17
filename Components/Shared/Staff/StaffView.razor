@@ -1,7 +1,9 @@
 @namespace SupermarketSystem.Components.Shared
 
 @using SupermarketSystem.Components.Shared
+
 @inject IDialogService DialogService
+@inject StaffService StaffService
 
 <PageHeaderBar Title="Staff" ButtonText="Add Employee" ButtonIcon="@Icons.Material.Filled.Add"
                OnButtonClick="ShowAddEmployeeDialog" />
@@ -26,30 +28,41 @@
         </MudCardContent>
     </MudCard>
 
-    <StaffTable Employees="Employees" />
+    <StaffTable Employees="Employees" OnAssignBonus="AssignBonus" OnDismiss="DismissEmployee" />
 </MudStack>
 
 @code {
     [Parameter, EditorRequired]
-    public IReadOnlyList<Employee> Employees { get; set; } = [];
-
-    [Parameter, EditorRequired]
     public EmploymentLocationId LocationId { get; set; }
+
+    private IReadOnlyList<Employee> Employees { get; set; } = [];
 
     private string? statusMessage;
 
+    protected override async Task OnInitializedAsync()
+    {
+        StaffService.LocationId = LocationId;
+        Employees = await StaffService.GetStaff();
+    }
+
+    private async Task AssignBonus(Employee employee)
+    {
+        await StaffService.AssignBonus(employee.Id, 200);
+    }
+
+    private async Task DismissEmployee(Employee employee)
+    {
+        await StaffService.DismissEmployee(employee.Id);
+    }
+
     private async Task ShowAddEmployeeDialog()
     {
-        var parameters = new DialogParameters
-        {
-            [nameof(AddEmployeeDialog.LocationId)] = LocationId
-        };
-        var dialog = await DialogService.ShowAsync<AddEmployeeDialog>("Add employee", parameters);
+        var dialog = await DialogService.ShowAsync<AddEmployeeDialog>("Add employee");
         var result = await dialog.Result;
 
-        if (result is { Canceled: false, Data: Employee employee })
+        if (result is { Canceled: false, Data: UnassignedEmployeeCreationRequest request })
         {
-            statusMessage = $"Employee form created {employee.Name}. Saving isn't connected yet.";
+            await StaffService.AddEmployee(request);
         }
     }
 }

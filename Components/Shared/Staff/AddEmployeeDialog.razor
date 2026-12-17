@@ -16,7 +16,7 @@
                     <MudSelectItem T="EmployeeType?" Value="@((EmployeeType?)EmployeeType.DeliveryMan)">
                         Delivery man
                     </MudSelectItem>
-                    <MudSelectItem T="EmployeeType?" Value="@((EmployeeType?)EmployeeType.OtherStaff)">
+                    <MudSelectItem T="EmployeeType?" Value="@((EmployeeType?)EmployeeType.Otherstaff)">
                         Other staff
                     </MudSelectItem>
                 </MudSelect>
@@ -39,17 +39,8 @@
 </EditForm>
 
 @code {
-    private enum EmployeeType
-    {
-        DeliveryMan,
-        OtherStaff
-    }
-
     [CascadingParameter]
     private IMudDialogInstance MudDialog { get; set; } = null!;
-
-    [Parameter, EditorRequired]
-    public EmploymentLocationId LocationId { get; set; }
 
     private readonly EmployeeFormModel model = new();
 
@@ -57,18 +48,10 @@
 
     private void Cancel() => MudDialog.Cancel();
 
-    private Employee CreateEmployeeInstance()
+    private UnassignedEmployeeCreationRequest CreateEmployeeInstance()
     {
         var name = model.Name.Trim();
-
-        return model.Type switch
-        {
-            EmployeeType.DeliveryMan when !string.IsNullOrWhiteSpace(model.Vehicle) =>
-                new DeliveryMan(null, name, model.Salary, LocationId, model.Vehicle.Trim()),
-            EmployeeType.OtherStaff =>
-                new Otherstaff(null, name, model.Salary, LocationId),
-            _ => throw new InvalidOperationException("The employee form is not valid.")
-        };
+        return new(name, model.Salary, model.Type!.Value, model.Vehicle);
     }
 
     private sealed class EmployeeFormModel : IValidatableObject

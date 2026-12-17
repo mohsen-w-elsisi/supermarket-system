@@ -17,8 +17,8 @@
                 <RowTemplate Context="manager">
                     <MudTd DataLabel="Name">@manager.Name</MudTd>
                     <MudTd>
-                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="@(!manager.Id.HasValue)"
-                                   OnClick="@(() => SelectManagerAsync(manager))">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+                                   OnClick="@((_) => SelectManagerAsync(manager))">
                             Select
                         </MudButton>
                     </MudTd>
@@ -35,16 +35,18 @@
                     <MudTh>Current location</MudTh>
                     <MudTh></MudTh>
                 </HeaderContent>
+
                 <RowTemplate Context="manager">
                     <MudTd DataLabel="Name">@manager.Name</MudTd>
                     <MudTd DataLabel="Current location">@GetManagerLocation(manager)</MudTd>
                     <MudTd>
-                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="@(!manager.Id.HasValue)"
-                                   OnClick="@(() => SelectManagerAsync(manager))">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary""
+                                   OnClick=" @((_) => SelectManagerAsync(manager))">
                             Select
                         </MudButton>
                     </MudTd>
                 </RowTemplate>
+                
                 <NoRecordsContent>
                     <MudText Typo="Typo.body2">No managers at other locations found.</MudText>
                 </NoRecordsContent>
@@ -90,8 +92,8 @@
     private IEnumerable<Manager> GetAssignedManagers() =>
         Managers
             .Where(IsAssigned)
-            .Where(manager => CurrentManager?.Id is null || manager.Id != CurrentManager.Id)
-            .Where(manager => manager.Id is null || !SelectedManagerIds.Contains(manager.Id.Value))
+            .Where(manager => manager.Id != CurrentManager.Id)
+            .Where(manager => !SelectedManagerIds.Contains(manager.Id))
             .Where(manager => !IsAtCurrentLocation(manager))
             .Where(MatchesSearch)
             .OrderBy(manager => manager.Name);
@@ -161,7 +163,7 @@
                 [nameof(LocationId)] = currentLocationId,
                 [nameof(LocationName)] = GetManagerLocation(selectedManager),
                 [nameof(CurrentManager)] = selectedManager,
-                [nameof(SelectedManagerIds)] = SelectedManagerIds.Append(selectedManager.Id!.Value).ToArray(),
+                [nameof(SelectedManagerIds)] = SelectedManagerIds.Append(selectedManager.Id).ToArray(),
                 [nameof(CanDismissCurrentManager)] = false
             };
 
@@ -181,7 +183,7 @@
 
         requests.Add(new ManagerModificationRequest(
             LocationId,
-            selectedManager.Id!.Value,
+            selectedManager.Id,
             oldManagerAction));
 
         MudDialog.Close(DialogResult.Ok(requests));

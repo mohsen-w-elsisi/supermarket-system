@@ -1,12 +1,19 @@
-using SupermarketSystem.Components;
 using MudBlazor.Services;
+
+using SupermarketSystem.Data;
+using SupermarketSystem.Components;
+using SupermarketSystem.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
 builder.Services.AddMudServices();
+
+builder.Services.AddSingleton<IDataGateway, MockDataGateway>();
+builder.Services.AddScoped<StaffService>();
 
 var app = builder.Build();
 
