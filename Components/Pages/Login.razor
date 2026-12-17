@@ -20,13 +20,14 @@
                         <MudText Typo="Typo.body2">Sign in to your account to continue.</MudText>
                     </MudStack>
 
-                    <MudForm @ref="form">
+                    <form method="post" action="/auth/login">
+                        <AntiforgeryToken />
                         <MudStack Spacing="3">
-                            <MudTextField T="string" @bind-Value="email" Label="Email address"
-                                          Placeholder="you@example.com" Variant="Variant.Outlined" InputType="InputType.Email"
-                                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Email" Required="true"
+                            <MudTextField T="string" @bind-Value="email" name="username" Label="Name"
+                                          Placeholder="john doe" Variant="Variant.Outlined" InputType="InputType.Text"
+                                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Person" Required="true"
                                           FullWidth="true" />
-                            <MudTextField T="string" @bind-Value="password" Label="Password"
+                            <MudTextField T="string" @bind-Value="password" name="password" Label="Password"
                                           Placeholder="Enter your password" Variant="Variant.Outlined"
                                           InputType="@(showPassword ? InputType.Text : InputType.Password)"
                                           Adornment="Adornment.End"
@@ -40,8 +41,8 @@
                                     Forgot password?
                                 </MudButton>
                             </MudStack>
-                            <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
-                                       EndIcon="@Icons.Material.Filled.ArrowForward" OnClick="HandleSignIn">
+                            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
+                                       EndIcon="@Icons.Material.Filled.ArrowForward">
                                 Sign in
                             </MudButton>
                             @if (!string.IsNullOrEmpty(statusMessage))
@@ -51,7 +52,7 @@
                                 </MudAlert>
                             }
                         </MudStack>
-                    </MudForm>
+                    </form>
 
                     <MudDivider />
                     
@@ -65,7 +66,6 @@
 </MudContainer>
 
 @code {
-    private MudForm? form;
     private string email = string.Empty;
     private string password = string.Empty;
     private bool rememberMe;
@@ -73,16 +73,6 @@
     private string? statusMessage;
 
     private void TogglePassword() => showPassword = !showPassword;
-
-    private async Task HandleSignIn()
-    {
-        if (form is null)
-            throw new Exception("Form reference is null. Ensure the form is rendered before calling HandleSignIn.");
-        await form.ValidateAsync();
-        statusMessage = form.IsValid
-            ? "Sign-in is a UI preview and isn't connected yet."
-            : "Enter an email address and password to continue.";
-    }
 
     private void HandleForgotPassword() =>
         statusMessage = "Password reset isn't connected yet.";

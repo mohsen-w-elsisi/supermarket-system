@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Identity;
+using SupermarketSystem.Auth;
 using SupermarketSystem.DTOs;
 using SupermarketSystem.Entities;
 
@@ -5,7 +7,52 @@ namespace SupermarketSystem.Data;
 
 public class MockDataGateway : IDataGateway
 {
+    // User Auth
+    public Task<bool> SetEmployeePassword(int employeeId, string passwordHash) => Task.FromResult(true);
+
+    public Task<bool> SetCustomerPassword(int customerId, string passwordHash) => Task.FromResult(true);
+
+    public Task<string> GetEmployeePasswordHash(int employeeId)
+    {
+        string hash = MockData.EmployeePasswordHashes.TryGetValue(employeeId, out string? value)
+            ? value
+            : string.Empty;
+
+        return Task.FromResult(hash);
+    }
+
+    public Task<string> GetCustomerPasswordHash(int customerId)
+    {
+        string hash = MockData.CustomerPasswordHashes.TryGetValue(customerId, out string? value)
+            ? value
+            : string.Empty;
+
+        return Task.FromResult(hash);
+    }
+
+    public Task<User?> GetUserByName(string username)
+    {
+        var entry = MockData.Users
+            .FirstOrDefault(u => u.Value.Username.Equals(username, StringComparison.InvariantCultureIgnoreCase));
+
+        Console.WriteLine($"GetUserByName: Found user entry for username '{username}': {entry.Key}, {entry.Value.Username}, {entry.Value.UserType}");
+
+        User? user = entry.Value.Username == null
+            ? null
+            : new User(
+                new UserId(
+                    entry.Value.UserType == "Customer" ? UserType.Customer : UserType.Employee,
+                    entry.Key),
+                entry.Value.Username,
+                entry.Value.PasswordHash);
+
+        return Task.FromResult(user);
+    }
+
     // Employee
+    public Task<Employee?> GetEmployee(int employeeId) =>
+        Task.FromResult(MockData.Employees.FirstOrDefault(e => e.Id == employeeId));
+
     public Task<bool> CreateEmployee(AssignedEmployeeCreationRequest request) => Task.FromResult(true);
 
     public Task<bool> DeleteEmployee(int employeeId) => Task.FromResult(true);
@@ -38,6 +85,9 @@ public class MockDataGateway : IDataGateway
 
     public Task<bool> DeleteWarehouse(int warehouseId) => Task.FromResult(true);
 
+    public Task<Warehouse?> GetWarehouse(int warehouseId) =>
+        Task.FromResult(MockData.Warehouses.FirstOrDefault(w => w.Id == warehouseId));
+
     public Task<WarehouseOverview> GetWarehouseOverview(int warehouseId)
     {
         Warehouse warehouse = MockData.Warehouses.FirstOrDefault(w => w.Id == warehouseId)
@@ -65,14 +115,8 @@ public class MockDataGateway : IDataGateway
 
     public Task<bool> CloseBranch(int branchId) => Task.FromResult(true);
 
-    public Task<IReadOnlyList<Branch>> GetBranch(int branchId)
-    {
-        IReadOnlyList<Branch> result = MockData.Branches
-            .Where(b => b.Id == branchId)
-            .ToArray();
-
-        return Task.FromResult(result);
-    }
+    public Task<Branch?> GetBranch(int branchId) =>
+        Task.FromResult(MockData.Branches.FirstOrDefault(b => b.Id == branchId));
 
     public Task<BranchOverview> GetBranchOverview(int branchId)
     {
@@ -559,12 +603,41 @@ internal static class MockData
         new(new Supplier(3, "Roast & Co."), ["Coffee", "Cheese"], 6)
     ];
 
+    private static readonly PasswordHasher<User> PasswordHasher = new();
+
+    private static string HashPassword(UserId id, string username, string password) =>
+        PasswordHasher.HashPassword(new User(id, username, string.Empty), password);
+
     public static IReadOnlyDictionary<int, (string Username, string UserType, string PasswordHash)> Users { get; } =
         new Dictionary<int, (string Username, string UserType, string PasswordHash)>
         {
-            [1] = ("exec", "Executive", "hash_exec_123"),
-            [101] = ("alex.morgan", "BranchManager", "hash_alex_123"),
-            [105] = ("casey.brooks", "WarehouseManager", "hash_casey_123"),
-            [1001] = ("alice.j", "Customer", "hash_alice_123")
+            [1] = ("exec", "Executive", HashPassword(new(UserType.Employee, 1), "exec", "exec_123")),
+            [101] = ("alex.morgan", "BranchManager", HashPassword(new(UserType.Employee, 101), "alex.morgan", "alex_123")),
+            [105] = ("casey.brooks", "WarehouseManager", HashPassword(new(UserType.Employee, 105), "casey.brooks", "casey_123")),
+            [1001] = ("alice.j", "Customer", HashPassword(new(UserType.Customer, 1001), "alice.j", "alice_123"))
+        };
+
+    public static IReadOnlyDictionary<int, string> EmployeePasswordHashes { get; } =
+        new Dictionary<int, string>
+        {
+            [101] = HashPassword(new(UserType.Employee, 101), "alex.morgan", "alex_123"),
+            [102] = HashPassword(new(UserType.Employee, 102), "jordan", "jordan_123"),
+            [103] = HashPassword(new(UserType.Employee, 103), "taylor", "taylor_123"),
+            [104] = HashPassword(new(UserType.Employee, 104), "sam", "sam_123"),
+            [105] = HashPassword(new(UserType.Employee, 105), "casey.brooks", "casey_123"),
+            [106] = HashPassword(new(UserType.Employee, 106), "morgan", "morgan_123"),
+            [107] = HashPassword(new(UserType.Employee, 107), "jamie", "jamie_123"),
+            [108] = HashPassword(new(UserType.Employee, 108), "chris", "chris_123"),
+            [109] = HashPassword(new(UserType.Employee, 109), "dana", "dana_123"),
+            [110] = HashPassword(new(UserType.Employee, 110), "riley", "riley_123"),
+            [111] = HashPassword(new(UserType.Employee, 111), "avery", "avery_123")
+        };
+
+    public static IReadOnlyDictionary<int, string> CustomerPasswordHashes { get; } =
+        new Dictionary<int, string>
+        {
+            [1] = HashPassword(new(UserType.Customer, 1), "alice.j", "alice_123"),
+            [2] = HashPassword(new(UserType.Customer, 2), "bob", "bob_123"),
+            [3] = HashPassword(new(UserType.Customer, 3), "clara", "clara_123")
         };
 }

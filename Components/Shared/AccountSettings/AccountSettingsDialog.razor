@@ -2,6 +2,8 @@
 
 @using System.ComponentModel.DataAnnotations
 
+@inject NavigationManager Navigation
+
 <EditForm Model="@model" OnValidSubmit="ChangePassword">
     <DataAnnotationsValidator />
     <MudDialog>
@@ -52,7 +54,7 @@
 
     private void Close() => MudDialog.Cancel();
 
-    private void Logout() => MudDialog.Close(DialogResult.Ok(true));
+    private void Logout() => Navigation.NavigateTo("/auth/logout", forceLoad: true);
 
     private sealed class PasswordChangeModel
     {

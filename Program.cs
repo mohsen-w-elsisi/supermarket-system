@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using MudBlazor.Services;
-
 using SupermarketSystem.Data;
 using SupermarketSystem.Components;
 using SupermarketSystem.Services;
+using SupermarketSystem.Auth;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +15,25 @@ builder.Services.AddRazorComponents()
 builder.Services.AddMudServices();
 
 builder.Services.AddSingleton<IDataGateway, MockDataGateway>();
+
+builder.Services.AddIdentityCore<User>()
+    .AddUserStore<UserStore>()
+    .AddSignInManager();
+
+builder.Services.AddAuthentication()
+    .AddCookie(IdentityConstants.ApplicationScheme, options =>
+    {
+        options.LoginPath = "/login";
+        options.LogoutPath = "/logout";
+        options.AccessDeniedPath = "/access-denied";
+    });
+
+builder.Services.AddScoped<IAuthorizationHandler, LocationManagerRequirementHandler>();
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("LocationManager", policy =>
+        policy.Requirements.Add(new LocationManagerRequirement()));
+
 builder.Services.AddScoped<StaffService>();
 
 var app = builder.Build();
@@ -28,6 +49,10 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseHttpsRedirection();
 
 app.UseAntiforgery();
+
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapAuthEndpoints();
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()

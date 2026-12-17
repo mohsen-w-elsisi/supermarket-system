@@ -2,10 +2,19 @@ namespace SupermarketSystem.Data;
 
 using SupermarketSystem.Entities;
 using SupermarketSystem.DTOs;
+using SupermarketSystem.Auth;
 
 public interface IDataGateway
 {
+    // User Auth
+    Task<bool> SetEmployeePassword(int employeeId, string passwordHash);
+    Task<bool> SetCustomerPassword(int customerId, string passwordHash);
+    Task<string> GetEmployeePasswordHash(int employeeId);
+    Task<string> GetCustomerPasswordHash(int customerId);
+    Task<User?> GetUserByName(string username);
+
     // Employee
+    Task<Employee?> GetEmployee(int employeeId);
     Task<bool> CreateEmployee(AssignedEmployeeCreationRequest request);
     Task<bool> DeleteEmployee(int employeeId);
     Task<bool> AssignBonus(Bonus bonus);
@@ -16,6 +25,7 @@ public interface IDataGateway
     // Warehouse
     Task<bool> CreateWarehouse(string location);
     Task<bool> DeleteWarehouse(int warehouseId);
+    Task<Warehouse?> GetWarehouse(int warehouseId);
     Task<WarehouseOverview> GetWarehouseOverview(int warehouseId);
     Task<IReadOnlyList<WarehouseOverview>> GetWarehouseOverviews();
     Task<IReadOnlyList<QuantisedItem>> GetInventoryOfWarehouse(int warehouseId);
@@ -24,7 +34,7 @@ public interface IDataGateway
     // Branch
     Task<bool> CreateBranch(string location);
     Task<bool> CloseBranch(int branchId);
-    Task<IReadOnlyList<Branch>> GetBranch(int branchId);
+    Task<Branch?> GetBranch(int branchId);
     Task<BranchOverview> GetBranchOverview(int branchId);
     Task<IReadOnlyList<BranchOverview>> GetBranchesOverview();
     Task<IReadOnlyList<QuantisedItem>> GetInventoryOfBranch(int branchId);

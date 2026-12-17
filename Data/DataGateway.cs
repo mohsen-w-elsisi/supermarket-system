@@ -2,12 +2,44 @@ namespace SupermarketSystem.Data;
 
 using SupermarketSystem.Entities;
 using SupermarketSystem.DTOs;
+using SupermarketSystem.Auth;
 
 // All DB operations are done through here
 
 public class DataGateway : IDataGateway
 {
+    // User Auth
+    public Task<bool> SetEmployeePassword(int employeeId, string passwordHash)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<bool> SetCustomerPassword(int customerId, string passwordHash)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<string> GetEmployeePasswordHash(int employeeId)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<string> GetCustomerPasswordHash(int customerId)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<User?> GetUserByName(string username)
+    {
+        throw new NotImplementedException();
+    }
+
     // Employee
+    public Task<Employee?> GetEmployee(int employeeId)
+    {
+        throw new NotImplementedException();
+    }
+
     public Task<bool> CreateEmployee(AssignedEmployeeCreationRequest request)
     {
         throw new NotImplementedException();
@@ -49,6 +81,11 @@ public class DataGateway : IDataGateway
         throw new NotImplementedException();
     }
 
+    public Task<Warehouse?> GetWarehouse(int warehouseId)
+    {
+        throw new NotImplementedException();
+    }
+
     public Task<WarehouseOverview> GetWarehouseOverview(int warehouseId)
     {
         throw new NotImplementedException();
@@ -80,7 +117,7 @@ public class DataGateway : IDataGateway
         throw new NotImplementedException();
     }
 
-    public Task<IReadOnlyList<Branch>> GetBranch(int branchId)
+    public Task<Branch?> GetBranch(int branchId)
     {
         throw new NotImplementedException();
     }
