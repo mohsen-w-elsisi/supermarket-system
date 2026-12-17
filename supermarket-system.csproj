@@ -11,6 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.100" />
     <PackageReference Include="MudBlazor" Version="9.14.0" />
   </ItemGroup>
 
