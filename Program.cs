@@ -41,6 +41,7 @@ builder.Services.AddScoped<InventoryService>();
 builder.Services.AddScoped<BranchReceiptService>();
 builder.Services.AddScoped<BranchDiscountService>();
 builder.Services.AddScoped<BranchOverviewService>();
+builder.Services.AddScoped<WarehouseOverviewService>();
 
 var app = builder.Build();
 

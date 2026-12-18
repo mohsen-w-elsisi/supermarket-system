@@ -3,13 +3,14 @@
 @page "/warehouse/{warehouseId:int}"
 @page "/warehouse/{warehouseId:int}/overview"
 @using SupermarketSystem.Components.Shared
+@inject WarehouseOverviewService WarehouseOverviewService
 @layout SupermarketSystem.Components.Layouts.WarehouseLayout
 
 <PageHeaderBar Title="Warehouse Overview" />
 
 <MudStack Spacing="3" Class="mt-4 px-2">
     <MudText Typo="Typo.h4">
-        Hello, Warehouse Manager.
+        Hello, @userName.
     </MudText>
 
     <MudGrid Spacing="3">
@@ -29,16 +30,13 @@
     public int warehouseId { get; set; }
 
     private DTOs.WarehouseOverview overview = null!;
+    private string userName = string.Empty;
 
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
-        overview = new DTOs.WarehouseOverview(
-        warehouseId,
-        1_451.05m,
-        128,
-        "8% increase from last month",
-        12_450m,
-        "5% decrease from last month");
+        WarehouseOverviewService.LocationId = new(EmploymentLocationType.Warehouse, warehouseId);
+        overview = await WarehouseOverviewService.GetOverview();
+        userName = await WarehouseOverviewService.GetUserName();
     }
 
     private string GetWarehouseUrl(string page) => $"/warehouse/{warehouseId}/{page}";
