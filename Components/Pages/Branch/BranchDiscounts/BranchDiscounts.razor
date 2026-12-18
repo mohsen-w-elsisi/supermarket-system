@@ -3,6 +3,7 @@
 @page "/branch/{branchId:int}/discounts"
 @using SupermarketSystem.Components.Shared
 @inject IDialogService DialogService
+@inject BranchDiscountService BranchDiscountService
 @layout SupermarketSystem.Components.Layouts.BranchLayout
 
 <PageHeaderBar Title="Discounts" ButtonText="Create Discount" ButtonIcon="@Icons.Material.Filled.Add"
@@ -17,7 +18,7 @@
     }
 
     <MudText Typo="Typo.h6">Active Discounts</MudText>
-    <MudTable T="DiscountSummary" Items="@BranchDiscountsViewData.ActiveDiscounts" Hover="true">
+    <MudTable Items="@activeDiscounts" Hover="true">
         <HeaderContent>
             <MudTh>ID</MudTh>
             <MudTh>Start Date</MudTh>
@@ -37,7 +38,7 @@
             <MudTd DataLabel="Times Used">@summary.TimesUsed</MudTd>
             <MudTd DataLabel="Options">
                 <MudMenu Icon="@Icons.Material.Filled.MoreVert" Color="Color.Default" Size="Size.Small">
-                    <MudMenuItem OnClick="@(() => ShowTerminateMessage(summary))" Label="Terminate discount early"
+                    <MudMenuItem OnClick="@(() => TerminateDiscount(summary))" Label="Terminate discount early"
                                  Icon="@Icons.Material.Filled.Cancel" />
                     <MudMenuItem OnClick="@(() => EditDiscount(summary))" Label="Edit discount"
                                  Icon="@Icons.Material.Filled.Edit" />
@@ -51,7 +52,7 @@
     </MudTable>
 
     <MudText Typo="Typo.h6">Discounted Items</MudText>
-    <MudTable T="DiscountedItem" Items="@BranchDiscountsViewData.DiscountedItems" Hover Dense>
+    <MudTable T="DiscountedItem" Items="@discountedItems" Hover Dense>
         <HeaderContent>
             <MudTh>Item Name</MudTh>
             <MudTh>Discount</MudTh>
@@ -78,28 +79,66 @@
     [Parameter]
     public int branchId { get; set; }
 
+    private IReadOnlyList<DiscountSummary> activeDiscounts = [];
+    private IReadOnlyList<DiscountedItem> discountedItems = [];
+    private IReadOnlyList<Item> availableItems = [];
     private string? statusMessage;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        BranchDiscountService.LocationId = new(EmploymentLocationType.Branch, branchId);
+        await LoadDiscountData();
+    }
 
     private async Task CreateDiscount() =>
         await ShowDiscountEditor();
 
-    private void ShowTerminateMessage(DiscountSummary summary) =>
-        statusMessage = $"Terminating discount #{summary.Discount.Id} early isn't connected yet.";
+    private async Task TerminateDiscount(DiscountSummary summary)
+    {
+        await BranchDiscountService.TerminateDiscount(summary.Discount.Id);
+        statusMessage = $"Discount #{summary.Discount.Id} was terminated for this branch.";
+        await LoadDiscountData();
+    }
 
     private async Task EditDiscount(DiscountSummary summary) =>
         await ShowDiscountEditor(summary);
 
     private async Task ShowDiscountEditor(DiscountSummary? summary = null)
     {
-        var isEdit = summary is not null;
         var parameters = new DialogParameters
         {
-            [nameof(DiscountEditDialog.AvailableItems)] = BranchDiscountsViewData.AvailableItems,
+            [nameof(DiscountEditDialog.AvailableItems)] = availableItems,
             [nameof(DiscountEditDialog.InitialItems)] = summary?.Items ?? Array.Empty<Item>(),
             [nameof(DiscountEditDialog.InitialDiscountPercentage)] = summary?.Discount.Amount ?? 10m,
-            [nameof(DiscountEditDialog.IsEdit)] = isEdit
+            [nameof(DiscountEditDialog.InitialEndDate)] = summary?.Discount.EndDate ?? DateTime.Today.AddDays(14),
+            [nameof(DiscountEditDialog.IsEdit)] = summary is not null
         };
-        var title = isEdit ? $"Edit discount #{summary!.Discount.Id}" : "Create discount";
-        await DialogService.ShowAsync<DiscountEditDialog>(title, parameters);
+        var title = summary is not null ? $"Edit discount #{summary.Discount.Id}" : "Create discount";
+        var dialog = await DialogService.ShowAsync<DiscountEditDialog>(title, parameters);
+        var result = await dialog.Result;
+
+        if (result is not { Canceled: false, Data: DiscountCreationRequest request })
+            return;
+
+        if (summary is null)
+        {
+            await BranchDiscountService.CreateDiscount(request);
+            statusMessage = "Discount created successfully.";
+        }
+        else
+        {
+            await BranchDiscountService.UpdateDiscount(summary.Discount.Id, request);
+            statusMessage = $"Discount #{summary.Discount.Id} updated successfully.";
+        }
+
+        await LoadDiscountData();
+    }
+
+    private async Task LoadDiscountData()
+    {
+        var data = await BranchDiscountService.GetBranchDiscountData();
+        activeDiscounts = data.ActiveDiscounts;
+        discountedItems = data.DiscountedItems;
+        availableItems = data.AvailableItems;
     }
 }

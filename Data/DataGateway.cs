@@ -163,7 +163,12 @@ public class DataGateway : IDataGateway
     }
 
     // Discount
-    public Task<bool> CreateDiscountForBranch(int branchId, double amount, int discountId)
+    public Task<bool> CreateDiscount(DiscountCreationRequest request, out int discountId)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<bool> UpdateDiscount(int discountId, DiscountCreationRequest request, out int newDiscountId)
     {
         throw new NotImplementedException();
     }
@@ -189,6 +194,11 @@ public class DataGateway : IDataGateway
     }
 
     public Task<IReadOnlyList<DiscountSummary>> GetDiscountSummaries()
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<IReadOnlyList<DiscountSummary>> DiscountSummariesForBranch(int branchId)
     {
         throw new NotImplementedException();
     }

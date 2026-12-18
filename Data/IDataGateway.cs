@@ -45,12 +45,14 @@ public interface IDataGateway
     Task<bool> SetBranchManager(int branchId, int managerId);
 
     // Discount
-    Task<bool> CreateDiscountForBranch(int branchId, double amount, int discountId);
+    Task<bool> CreateDiscount(DiscountCreationRequest request, out int discountId);
+    Task<bool> UpdateDiscount(int discountId, DiscountCreationRequest request, out int newDiscountId);
     Task<bool> ApplyDiscountInBranch(int branchId, int discountId);
     Task<bool> UnapplyDiscountInBranch(int branchId, int discountId);
     Task<IReadOnlyList<Branch>> GetBranchesThatDiscount(int discountId);
     Task<IReadOnlyList<DiscountedItem>> GetDiscountedItems();
     Task<IReadOnlyList<DiscountSummary>> GetDiscountSummaries();
+    Task<IReadOnlyList<DiscountSummary>> DiscountSummariesForBranch(int branchId);
     Task<IReadOnlyList<Discount>> GetExistingDiscounts();
     Task<bool> TerminateDiscount(int discountId);
 

@@ -170,7 +170,17 @@ public class MockDataGateway : IDataGateway
     public Task<bool> SetBranchManager(int branchId, int managerId) => Task.FromResult(true);
 
     // Discount
-    public Task<bool> CreateDiscountForBranch(int branchId, double amount, int discountId) => Task.FromResult(true);
+    public Task<bool> CreateDiscount(DiscountCreationRequest request, out int discountId)
+    {
+        discountId = MockData.Discounts.Count == 0 ? 1 : MockData.Discounts.Max(discount => discount.Id) + 1;
+        return Task.FromResult(true);
+    }
+
+    public Task<bool> UpdateDiscount(int discountId, DiscountCreationRequest request, out int newDiscountId)
+    {
+        newDiscountId = discountId;
+        return Task.FromResult(true);
+    }
 
     public Task<bool> ApplyDiscountInBranch(int branchId, int discountId) => Task.FromResult(true);
 
@@ -179,7 +189,7 @@ public class MockDataGateway : IDataGateway
     public Task<IReadOnlyList<Branch>> GetBranchesThatDiscount(int discountId)
     {
         IReadOnlyList<Branch> result = MockData.BranchDiscounts.TryGetValue(discountId, out IReadOnlySet<int>? branchIds)
-            ? MockData.Branches.Where(b => branchIds.Contains(b.Id)).ToArray()
+            ? MockData.Branches.Where(branch => branchIds.Contains(branch.Id)).ToArray()
             : [];
 
         return Task.FromResult(result);
@@ -188,7 +198,7 @@ public class MockDataGateway : IDataGateway
     public Task<IReadOnlyList<DiscountedItem>> GetDiscountedItems()
     {
         List<DiscountedItem> result = [];
-        foreach (Discount discount in MockData.Discounts.Where(d => d.EndDate >= DateTime.Today))
+        foreach (Discount discount in MockData.Discounts.Where(discount => discount.EndDate >= DateTime.Today))
         {
             if (!MockData.DiscountItems.TryGetValue(discount.Id, out IReadOnlyList<Item>? items))
             {
@@ -198,9 +208,9 @@ public class MockDataGateway : IDataGateway
             foreach (Item item in items)
             {
                 int stock = MockData.BranchInventories.Values
-                    .SelectMany(x => x)
-                    .Where(q => q.Item.Id == item.Id)
-                    .Sum(q => q.Quantity);
+                    .SelectMany(inventory => inventory)
+                    .Where(quantisedItem => quantisedItem.Item.Id == item.Id)
+                    .Sum(quantisedItem => quantisedItem.Quantity);
                 result.Add(new DiscountedItem(item, discount.Amount, stock));
             }
         }
@@ -211,16 +221,26 @@ public class MockDataGateway : IDataGateway
     public Task<IReadOnlyList<DiscountSummary>> GetDiscountSummaries()
     {
         IReadOnlyList<DiscountSummary> result = MockData.Discounts
-            .Select(d =>
+            .Select(discount =>
             {
-                IReadOnlyList<Item> items = MockData.DiscountItems.TryGetValue(d.Id, out IReadOnlyList<Item>? list)
+                IReadOnlyList<Item> items = MockData.DiscountItems.TryGetValue(discount.Id, out IReadOnlyList<Item>? list)
                     ? list
                     : [];
-                return new DiscountSummary(d, items.Count, items.Count * 9, items);
+                return new DiscountSummary(discount, items.Count, items.Count * 9, items);
             })
             .ToArray();
 
         return Task.FromResult(result);
+    }
+
+    public async Task<IReadOnlyList<DiscountSummary>> DiscountSummariesForBranch(int branchId)
+    {
+        IReadOnlyList<DiscountSummary> summaries = await GetDiscountSummaries();
+        return summaries
+            .Where(summary =>
+                MockData.BranchDiscounts.TryGetValue(summary.Discount.Id, out IReadOnlySet<int>? branchIds) &&
+                branchIds.Contains(branchId))
+            .ToArray();
     }
 
     public Task<IReadOnlyList<Discount>> GetExistingDiscounts() =>
