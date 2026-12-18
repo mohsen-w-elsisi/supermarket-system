@@ -1,14 +1,27 @@
+using SupermarketSystem.Entities;
+
 namespace SupermarketSystem.Services;
 
-public static class Logger
+public class Logger
 {
-    public static void LogEvent(string message)
+    public EmploymentLocationId? Location { get; set; }
+    public string ServiceName { get; set; } = "";
+
+    public void LogEvent(string message)
     {
-        Console.WriteLine($"[{DateTime.Now}] {message}");
+        LogBase();
+        Console.WriteLine(message);
     }
 
-    public static void LogError(string message)
+    public void LogError(string message)
     {
-        Console.WriteLine($"[{DateTime.Now}] ERROR: {message}");
+        LogBase();
+        Console.WriteLine($"ERROR: {message}");
+    }
+
+    private void LogBase()
+    {
+        var locationInfo = Location is EmploymentLocationId location ? $"{location.Type} #{location.Id}" : "No location";
+        Console.Write($"[{DateTime.Now}] [{locationInfo}] [{ServiceName}]: ");
     }
 }

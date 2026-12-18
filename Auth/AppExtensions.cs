@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using SupermarketSystem.Services;
@@ -10,6 +9,7 @@ public static class AppExtensions
     public static void MapAuthEndpoints(this WebApplication app)
     {
         var authEndpoints = app.MapGroup("/auth");
+        var logger = new Logger { ServiceName = "Auth" };
 
         authEndpoints.MapPost("/login", async (
             [FromForm] string username,
@@ -21,11 +21,11 @@ public static class AppExtensions
             var user = await userManager.FindByNameAsync(username);
             if (user == null)
             {
-                Logger.LogEvent($"Login attempt for user {username}: User not found");
+                logger.LogEvent($"Login attempt for user {username}: User not found");
                 return Results.BadRequest();
             }
             var result = await signInManager.PasswordSignInAsync(user, password, true, false);
-            Logger.LogEvent($"Login attempt for user {username}: {(result.Succeeded ? "Success" : "Failure")}");
+            logger.LogEvent($"Login attempt for user {username}: {(result.Succeeded ? "Success" : "Failure")}");
             return result.Succeeded ? Results.Redirect("/") : Results.Unauthorized();
         });
 
@@ -34,7 +34,7 @@ public static class AppExtensions
         ) =>
         {
             await signInManager.SignOutAsync();
-            Logger.LogEvent("User logged out.");
+            logger.LogEvent("User logged out.");
         });
     }
 }

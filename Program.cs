@@ -34,6 +34,8 @@ builder.Services.AddAuthorizationBuilder()
     .AddPolicy("LocationManager", policy =>
         policy.Requirements.Add(new LocationManagerRequirement()));
 
+builder.Services.AddScoped<LocationAuthorisationHandler>();
+
 builder.Services.AddScoped<StaffService>();
 
 var app = builder.Build();
