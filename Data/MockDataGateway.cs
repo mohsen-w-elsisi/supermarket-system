@@ -332,10 +332,10 @@ public class MockDataGateway : IDataGateway
     public Task<IReadOnlyList<Item>> GetItemCatalog() =>
         Task.FromResult(MockData.Items);
 
-    public Task<IReadOnlyList<Item>> GetItemsInReceipt(int receiptId)
+    public Task<IReadOnlyList<QuantisedItem>> GetItemsInReceipt(int receiptId)
     {
-        IReadOnlyList<Item> items = MockData.ReceiptItems.TryGetValue(receiptId, out IReadOnlyList<Item>? list)
-            ? list
+        IReadOnlyList<QuantisedItem> items = MockData.ReceiptContents.TryGetValue(receiptId, out IReadOnlyList<QuantisedItem>? contents)
+            ? contents
             : [];
 
         return Task.FromResult(items);
@@ -564,21 +564,21 @@ internal static class MockData
 
     public static IReadOnlyList<Receipt> Receipts { get; } =
     [
-        new ReceiptWithCustomer(1, DateTime.Today.AddDays(-3), 12.22m, 1, 1),
-        new OnlineOrder(2, DateTime.Today.AddDays(-1), 17.48m, 1, OnlineOrderStatus.Preparing, 1, 107, 1),
+        new ReceiptWithCustomer(1, DateTime.Today.AddDays(-3), 11.72m, 1, 1),
+        new OnlineOrder(2, DateTime.Today.AddDays(-1), 12.57m, 1, OnlineOrderStatus.Preparing, 1, 107, 1),
         new OnlineOrder(3, DateTime.Today.AddDays(-2), 14.98m, 2, OnlineOrderStatus.OutForDelivery, 2, 108, 2),
-        new ReceiptWithCustomer(4, DateTime.Today.AddDays(-4), 9.48m, 2, 3),
+        new ReceiptWithCustomer(4, DateTime.Today.AddDays(-4), 7.07m, 2, 3),
         new OnlineOrder(5, DateTime.Today.AddDays(-7), 8.50m, 4, OnlineOrderStatus.Delivered, 3, 107, 3)
     ];
 
-    public static IReadOnlyDictionary<int, IReadOnlyList<Item>> ReceiptItems { get; } =
-        new Dictionary<int, IReadOnlyList<Item>>
+    public static IReadOnlyDictionary<int, IReadOnlyList<QuantisedItem>> ReceiptContents { get; } =
+        new Dictionary<int, IReadOnlyList<QuantisedItem>>
         {
-            [1] = [Apples, Bread],
-            [2] = [Milk, Coffee],
-            [3] = [Cheese, Coffee],
-            [4] = [Bread, Eggs],
-            [5] = [Milk]
+            [1] = [new(Apples, 3), new(Milk, 1)],
+            [2] = [new(Bread, 2), new(Coffee, 1)],
+            [3] = [new(Cheese, 1), new(Coffee, 1)],
+            [4] = [new(Bread, 2), new(Eggs, 1)],
+            [5] = [new(Milk, 2)]
         };
 
     public static IReadOnlyList<InternalStockRequest> InternalStockRequests { get; } =

@@ -307,7 +307,7 @@ public class DataGateway : IDataGateway
         throw new NotImplementedException();
     }
 
-    public Task<IReadOnlyList<Item>> GetItemsInReceipt(int receiptId)
+    public Task<IReadOnlyList<QuantisedItem>> GetItemsInReceipt(int receiptId)
     {
         throw new NotImplementedException();
     }

@@ -3,6 +3,7 @@
 @page "/branch/{branchId:int}/orders-receipts"
 @using SupermarketSystem.Components.Shared
 @inject IDialogService DialogService
+@inject BranchReceiptService BranchReceiptService
 @layout SupermarketSystem.Components.Layouts.BranchLayout
 
 <PageHeaderBar Title="Orders &amp; Receipts" />
@@ -13,7 +14,7 @@
             <MudCard>
                 <MudCardContent>
                     <MudText Typo="Typo.caption">Orders This Month</MudText>
-                    <MudText Typo="Typo.body1">128</MudText>
+                    <MudText Typo="Typo.body1">@OrdersThisMonth</MudText>
                 </MudCardContent>
             </MudCard>
         </MudItem>
@@ -22,7 +23,7 @@
             <MudCard>
                 <MudCardContent>
                     <MudText Typo="Typo.caption">Total Branch Revenue This Month</MudText>
-                    <MudText Typo="Typo.body1">$12,450.00</MudText>
+                    <MudText Typo="Typo.body1">@RevenueThisMonth.ToString("C")</MudText>
                 </MudCardContent>
             </MudCard>
         </MudItem>
@@ -31,7 +32,7 @@
             <MudCard>
                 <MudCardContent>
                     <MudText Typo="Typo.caption">Online Orders</MudText>
-                    <MudText Typo="Typo.body1">42%</MudText>
+                    <MudText Typo="Typo.body1">@OnlineOrderPercentage.ToString("N0")%</MudText>
                 </MudCardContent>
             </MudCard>
         </MudItem>
@@ -68,51 +69,29 @@
     [Parameter]
     public int branchId { get; set; }
 
-    private readonly List<Receipt> receipts = [];
-    private readonly Dictionary<int, IReadOnlyList<QuantisedItem>> receiptContents = [];
+    private IReadOnlyList<Receipt> receipts = [];
 
-    protected override void OnInitialized()
+    private IReadOnlyList<Receipt> receiptsThisMonth => receipts
+        .Where(receipt => receipt.Date.Year == DateTime.Today.Year && receipt.Date.Month == DateTime.Today.Month)
+        .ToArray();
+
+    private int OrdersThisMonth => receiptsThisMonth.Count;
+    private decimal RevenueThisMonth => receiptsThisMonth.Sum(receipt => receipt.Total);
+    private decimal OnlineOrderPercentage => receiptsThisMonth.Count == 0
+        ? 0
+        : receiptsThisMonth.OfType<OnlineOrder>().Count() * 100m / receiptsThisMonth.Count;
+
+    protected override async Task OnParametersSetAsync()
     {
-        var firstOfMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-        var apples = new Item(1, 2.49m, "Apples");
-        var bread = new Item(2, 1.79m, "Bread");
-        var milk = new Item(3, 4.25m, "Milk");
-        var firstReceiptItems = new List<QuantisedItem>
-        {
-            new(apples, 4),
-            new(bread, 2)
-        };
-        var onlineOrderItems = new List<QuantisedItem>
-        {
-            new(milk, 3),
-            new(bread, 2)
-        };
-        var thirdReceiptItems = new List<QuantisedItem>
-        {
-            new(apples, 2)
-        };
-
-        receipts.AddRange(
-        [
-            new ReceiptWithCustomer(1, firstOfMonth.AddDays(6).AddHours(9).AddMinutes(15), GetTotal(firstReceiptItems), branchId,
-101),
-            new OnlineOrder(2, firstOfMonth.AddDays(6).AddHours(10).AddMinutes(30), GetTotal(onlineOrderItems), branchId,
-OnlineOrderStatus.Preparing,
-102, 3, 1),
-            new ReceiptWithCustomer(3, firstOfMonth.AddDays(6).AddHours(11).AddMinutes(45), GetTotal(thirdReceiptItems), branchId,
-103)
-        ]);
-
-        receiptContents.Add(1, firstReceiptItems);
-        receiptContents.Add(2, onlineOrderItems);
-        receiptContents.Add(3, thirdReceiptItems);
+        BranchReceiptService.LocationId = new(EmploymentLocationType.Branch, branchId);
+        receipts = await BranchReceiptService.GetReceipts();
     }
 
     private async Task ShowReceiptContents(Receipt receipt)
     {
         var parameters = new DialogParameters
         {
-            [nameof(ReceiptContentDialog.Items)] = receiptContents[receipt.Id]
+            [nameof(ReceiptContentDialog.Items)] = await BranchReceiptService.GetReceiptContents(receipt.Id)
         };
 
         await DialogService.ShowAsync<ReceiptContentDialog>($"Receipt #{receipt.Id}", parameters);
@@ -121,6 +100,4 @@ OnlineOrderStatus.Preparing,
     private Task HandleReceiptRowClick(TableRowClickEventArgs<Receipt> args) =>
         args.Item is { } receipt ? ShowReceiptContents(receipt) : Task.CompletedTask;
 
-    private static decimal GetTotal(IEnumerable<QuantisedItem> items) =>
-        items.Sum(content => content.Item.Price * content.Quantity);
 }

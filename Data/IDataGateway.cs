@@ -81,7 +81,7 @@ public interface IDataGateway
 
     // Item & Receipt
     Task<IReadOnlyList<Item>> GetItemCatalog();
-    Task<IReadOnlyList<Item>> GetItemsInReceipt(int receiptId);
+    Task<IReadOnlyList<QuantisedItem>> GetItemsInReceipt(int receiptId);
     Task<bool> SetItemPrice(int itemId, decimal price);
 
     // User
