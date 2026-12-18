@@ -36,6 +36,7 @@ builder.Services.AddAuthorizationBuilder()
 
 builder.Services.AddScoped<LocationAuthorisationHandler>();
 
+builder.Services.AddScoped<AccountSettingService>();
 builder.Services.AddScoped<StaffService>();
 builder.Services.AddScoped<InventoryService>();
 builder.Services.AddScoped<BranchReceiptService>();

@@ -2,13 +2,19 @@
 
 @inject IDialogService DialogService
 @inject NavigationManager Navigation
+@inject AccountSettingService AccountSettingService
 
 <MudNavLink Icon="@Icons.Material.Filled.AccountCircle" OnClick="OpenAccountSettings">
-    @GetUserName()
+    @userName
 </MudNavLink>
 
 @code {
-    private string GetUserName() => "John Doe";
+    private string userName = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        userName = await AccountSettingService.GetUserName();
+    }
 
     private async Task OpenAccountSettings()
     {

@@ -1,8 +1,11 @@
 @namespace SupermarketSystem.Components.Shared
 
-@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.Extensions.Options
 
 @inject NavigationManager Navigation
+@inject AccountSettingService AccountSettingService
+@inject IOptions<IdentityOptions> IdentityOptions
 
 <EditForm Model="@model" OnValidSubmit="ChangePassword">
     <DataAnnotationsValidator />
@@ -11,6 +14,29 @@
             <MudStack Spacing="3">
                 <MudTextField T="string" @bind-Value="model.Password" For="@(() => model.Password)" Label="New password"
                               Variant="Variant.Outlined" InputType="InputType.Password" Required="true" />
+                <MudText Typo="Typo.caption">
+                    Password must be at least @passwordOptions.RequiredLength characters
+                    @if (passwordOptions.RequiredUniqueChars > 1)
+                    {
+                        <span> and contain at least @passwordOptions.RequiredUniqueChars unique characters</span>
+                    }
+                    @if (passwordOptions.RequireDigit)
+                    {
+                        <span>, a digit</span>
+                    }
+                    @if (passwordOptions.RequireLowercase)
+                    {
+                        <span>, a lowercase letter</span>
+                    }
+                    @if (passwordOptions.RequireUppercase)
+                    {
+                        <span>, an uppercase letter</span>
+                    }
+                    @if (passwordOptions.RequireNonAlphanumeric)
+                    {
+                        <span>, and a non-alphanumeric character</span>
+                    }.
+                </MudText>
                 <MudTextField T="string" @bind-Value="model.ConfirmPassword" For="@(() => model.ConfirmPassword)"
                               Label="Confirm new password" Variant="Variant.Outlined" InputType="InputType.Password"
                               Required="true" />
@@ -46,23 +72,26 @@
     [CascadingParameter]
     private IMudDialogInstance MudDialog { get; set; } = null!;
 
-    private readonly PasswordChangeModel model = new();
+    private PasswordOptions passwordOptions = null!;
+    private PasswordChangeModel model = null!;
     private string? passwordChangeMessage;
 
-    private void ChangePassword() =>
-        passwordChangeMessage = "Password changes aren't connected yet.";
+    protected override void OnInitialized()
+    {
+        passwordOptions = IdentityOptions.Value.Password;
+        model = new PasswordChangeModel(passwordOptions);
+    }
+
+    private async Task ChangePassword()
+    {
+        await AccountSettingService.ChangePassword(model.Password);
+        passwordChangeMessage = "Password changed successfully.";
+        model.Password = string.Empty;
+        model.ConfirmPassword = string.Empty;
+    }
 
     private void Close() => MudDialog.Cancel();
 
     private void Logout() => Navigation.NavigateTo("/auth/logout", forceLoad: true);
 
-    private sealed class PasswordChangeModel
-    {
-        [Required]
-        public string Password { get; set; } = string.Empty;
-
-        [Required]
-        [Compare(nameof(Password), ErrorMessage = "The passwords do not match.")]
-        public string ConfirmPassword { get; set; } = string.Empty;
-    }
 }
