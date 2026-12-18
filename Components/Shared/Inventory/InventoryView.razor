@@ -2,6 +2,7 @@
 
 @using SupermarketSystem.Components.Shared
 @inject IDialogService DialogService
+@inject InventoryService InventoryService
 
 <PageHeaderBar Title="Inventory" ButtonText="Request Items" ButtonIcon="@Icons.Material.Filled.Add"
                OnButtonClick="ShowAddStockRequestDialog" />
@@ -14,38 +15,41 @@
         </MudAlert>
     }
 
-    <InventoryTable Items="Items" />
+    <InventoryTable Items="items" />
 </MudStack>
 
 @code {
-    [Parameter, EditorRequired]
-    public IReadOnlyList<QuantisedItem> Items { get; set; } = [];
-
     [Parameter, EditorRequired]
     public int LocationId { get; set; }
 
     [Parameter, EditorRequired]
     public EmploymentLocationType LocationType { get; set; }
 
+    private IReadOnlyList<QuantisedItem> items = [];
     private string? statusMessage;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        InventoryService.LocationId = new(LocationType, LocationId);
+        items = await InventoryService.GetInventory();
+    }
 
     private async Task ShowAddStockRequestDialog()
     {
-        Console.WriteLine($"Available items: {Items.Count}");
-        
         var parameters = new DialogParameters
         {
             [nameof(AddStockRequest.LocationId)] = LocationId,
             [nameof(AddStockRequest.LocationType)] = LocationType,
-            [nameof(AddStockRequest.AvailableItems)] = Items.Select(item => item.Item).DistinctBy(item => item.Id).ToArray()
+            [nameof(AddStockRequest.AvailableItems)] = await InventoryService.GetItemCatalog()
         };
 
         var dialog = await DialogService.ShowAsync<AddStockRequest>("Request items", parameters);
         var result = await dialog.Result;
 
-        if (result is { Canceled: false, Data: StockRequestWithItems<StockRequest> request })
+        if (result is { Canceled: false, Data: List<QuantisedItem> requestContents })
         {
-            statusMessage = $"Created {request.Request.Status} {request.Request.GetType().Name} with {request.Contents.Count} contents. Saving isn't connected yet.";
+            await InventoryService.CreateStockRequest(requestContents);
+            statusMessage = "Stock request created successfully.";
         }
     }
 }

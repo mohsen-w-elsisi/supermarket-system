@@ -279,7 +279,9 @@ public class MockDataGateway : IDataGateway
     }
 
     // StockRequest
-    public Task<bool> CreateInternalStockRequest(int destination, int id) => Task.FromResult(true);
+    public Task<bool> CreateInternalStockRequest(StockRequestCreationRequest request) => Task.FromResult(true);
+
+    public Task<bool> CreateExternalStockRequest(StockRequestCreationRequest request) => Task.FromResult(true);
 
     public Task<bool> FulfillInternalStockRequest(int requestId, int warehouse) => Task.FromResult(true);
 

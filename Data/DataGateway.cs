@@ -255,7 +255,12 @@ public class DataGateway : IDataGateway
     }
 
     // StockRequest
-    public Task<bool> CreateInternalStockRequest(int destination, int id)
+    public Task<bool> CreateInternalStockRequest(StockRequestCreationRequest request)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<bool> CreateExternalStockRequest(StockRequestCreationRequest request)
     {
         throw new NotImplementedException();
     }

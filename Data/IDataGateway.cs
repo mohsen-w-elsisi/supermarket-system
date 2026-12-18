@@ -67,7 +67,8 @@ public interface IDataGateway
     Task<OnlineOrder?> GetActiveOnlineOrder(int customerId);
 
     // StockRequest
-    Task<bool> CreateInternalStockRequest(int destination, int id);
+    Task<bool> CreateInternalStockRequest(StockRequestCreationRequest request);
+    Task<bool> CreateExternalStockRequest(StockRequestCreationRequest request);
     Task<bool> FulfillInternalStockRequest(int requestId, int warehouse);
     Task<IReadOnlyList<InternalStockRequest>> GetActiveStockRequests(int branchId);
     Task<IReadOnlyList<FulfillableStockRequest>> GetFulfillableStockRequestsForWarehouse(int warehouseId);

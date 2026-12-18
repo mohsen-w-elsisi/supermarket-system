@@ -4,16 +4,9 @@
 
 @layout SupermarketSystem.Components.Layouts.BranchLayout
 
-<InventoryView Items="items" LocationId="branchId" LocationType="EmploymentLocationType.Branch" />
+<InventoryView LocationId="branchId" LocationType="EmploymentLocationType.Branch" />
 
 @code {
     [Parameter]
     public int branchId { get; set; }
-
-    private readonly List<QuantisedItem> items =
-    [
-        new(new Item(1, 2.49m, "Apples"), 34),
-        new(new Item(2, 1.79m, "Bread"), 18),
-        new(new Item(3, 4.25m, "Milk"), 12)
-    ];
 }

@@ -37,6 +37,7 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.AddScoped<LocationAuthorisationHandler>();
 
 builder.Services.AddScoped<StaffService>();
+builder.Services.AddScoped<InventoryService>();
 
 var app = builder.Build();
 
