@@ -15,6 +15,7 @@ public interface IDataGateway
 
     // Employee
     Task<Employee?> GetEmployee(int employeeId);
+    Task<IReadOnlyList<Employee>> GetEmployees();
     Task<bool> CreateEmployee(AssignedEmployeeCreationRequest request);
     Task<bool> DeleteEmployee(int employeeId);
     Task<bool> AssignBonus(Bonus bonus);

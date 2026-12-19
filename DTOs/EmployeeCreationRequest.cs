@@ -9,7 +9,7 @@ public record UnassignedEmployeeCreationRequest(
     string? Vehicle
 )
 {
-    public AssignedEmployeeCreationRequest ToAssigned(EmploymentLocationId locationId) => new(
+    public AssignedEmployeeCreationRequest ToAssigned(EmploymentLocationId? locationId) => new(
         Name,
         Salary,
         Type,

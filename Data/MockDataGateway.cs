@@ -53,6 +53,9 @@ public class MockDataGateway : IDataGateway
     public Task<Employee?> GetEmployee(int employeeId) =>
         Task.FromResult(MockData.Employees.FirstOrDefault(e => e.Id == employeeId));
 
+    public Task<IReadOnlyList<Employee>> GetEmployees() =>
+        Task.FromResult(MockData.Employees);
+
     public Task<bool> CreateEmployee(AssignedEmployeeCreationRequest request) => Task.FromResult(true);
 
     public Task<bool> DeleteEmployee(int employeeId) => Task.FromResult(true);

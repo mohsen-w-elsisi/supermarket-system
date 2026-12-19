@@ -40,6 +40,11 @@ public class DataGateway : IDataGateway
         throw new NotImplementedException();
     }
 
+    public Task<IReadOnlyList<Employee>> GetEmployees()
+    {
+        throw new NotImplementedException();
+    }
+
     public Task<bool> CreateEmployee(AssignedEmployeeCreationRequest request)
     {
         throw new NotImplementedException();

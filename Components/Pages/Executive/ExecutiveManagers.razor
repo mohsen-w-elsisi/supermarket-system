@@ -1,0 +1,59 @@
+@page "/executive/managers"
+@layout SupermarketSystem.Components.Layouts.ExecutiveLayout
+
+@inject ManagersService ManagersService
+@inject IDialogService DialogService
+
+<PageHeaderBar Title="Managers" ButtonText="Add Manager" OnButtonClick="AddManager"
+               ButtonIcon="@Icons.Material.Filled.Add" />
+
+<MudTable Items="@managers" Hover Dense Class="mt-4 mx-2">
+    <HeaderContent>
+        <MudTh>Name</MudTh>
+        <MudTh>Location</MudTh>
+        <MudTh>Salary</MudTh>
+        <MudTh>Options</MudTh>
+    </HeaderContent>
+
+    <RowTemplate Context="manager">
+        <MudTd>@manager.Manager.Name</MudTd>
+        <MudTd>@(manager.Location?.Location ?? "Not Assigned")</MudTd>
+        <MudTd>@manager.Manager.Salary.ToString("C")</MudTd>
+        <MudTd>
+            <MudButton Variant="Variant.Text" Color="Color.Error" OnClick="@(() => DismissManager(manager))">
+                Dismiss
+            </MudButton>
+        </MudTd>
+    </RowTemplate>
+</MudTable>
+
+@code {
+    private IReadOnlyList<ManagerAndLocation> managers = new List<ManagerAndLocation>();
+
+    protected override async Task OnInitializedAsync() => await loadManagers();
+
+    private async Task loadManagers() => managers = await ManagersService.GetManagers();
+
+    private async Task DismissManager(ManagerAndLocation manager)
+    {
+        await ManagersService.DismissManager(manager.Manager.Id);
+        await loadManagers();
+    }
+
+    private async Task AddManager()
+    {
+        var parameters = new DialogParameters
+        {
+            [nameof(AddEmployeeDialog.ForManager)] = true
+        };
+
+        var dialog = await DialogService.ShowAsync<AddEmployeeDialog>("Add Manager", parameters);
+        var result = await dialog.Result;
+
+        if (result is { Canceled: false, Data: UnassignedEmployeeCreationRequest request })
+        {
+            await ManagersService.CreateManager(request);
+            await loadManagers();
+        }
+    }
+}

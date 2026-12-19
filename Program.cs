@@ -36,13 +36,15 @@ builder.Services.AddAuthorizationBuilder()
 
 builder.Services.AddScoped<LocationAuthorisationHandler>();
 
-builder.Services.AddScoped<AccountSettingService>();
-builder.Services.AddScoped<StaffService>();
-builder.Services.AddScoped<InventoryService>();
-builder.Services.AddScoped<BranchReceiptService>();
-builder.Services.AddScoped<BranchDiscountService>();
-builder.Services.AddScoped<BranchOverviewService>();
-builder.Services.AddScoped<WarehouseOverviewService>();
+builder.Services
+    .AddScoped<AccountSettingService>()
+    .AddScoped<StaffService>()
+    .AddScoped<InventoryService>()
+    .AddScoped<BranchReceiptService>()
+    .AddScoped<BranchDiscountService>()
+    .AddScoped<BranchOverviewService>()
+    .AddScoped<WarehouseOverviewService>()
+    .AddScoped<ManagersService>();
 
 var app = builder.Build();
 

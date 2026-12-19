@@ -11,20 +11,26 @@
                               Variant="Variant.Outlined" Required="true" />
                 <MudNumericField T="decimal" @bind-Value="model.Salary" For="@(() => model.Salary)" Label="Salary"
                                  Variant="Variant.Outlined" Min="0m" Required="true" />
-                <MudSelect T="EmployeeType?" @bind-Value="model.Type" For="@(() => model.Type)" Label="Employee type"
-                           Variant="Variant.Outlined" Required="true">
-                    <MudSelectItem T="EmployeeType?" Value="@((EmployeeType?)EmployeeType.DeliveryMan)">
-                        Delivery man
-                    </MudSelectItem>
-                    <MudSelectItem T="EmployeeType?" Value="@((EmployeeType?)EmployeeType.Otherstaff)">
-                        Other staff
-                    </MudSelectItem>
-                </MudSelect>
+                
+                @if (!ForManager)
+                {
+                    <MudSelect T="EmployeeType?" @bind-Value="model.Type" For="@(() => model.Type)" Label="Employee type"
+                               Variant="Variant.Outlined" Required="true">
+                        <MudSelectItem T="EmployeeType?" Value="@((EmployeeType?)EmployeeType.DeliveryMan)">
+                            Delivery man
+                        </MudSelectItem>
+                        <MudSelectItem T="EmployeeType?" Value="@((EmployeeType?)EmployeeType.Otherstaff)">
+                            Other staff
+                        </MudSelectItem>
+                    </MudSelect>
+                }
+
                 @if (model.Type == EmployeeType.DeliveryMan)
                 {
                     <MudTextField T="string" @bind-Value="model.Vehicle" For="@(() => model.Vehicle)" Label="Vehicle"
                                   Variant="Variant.Outlined" Required="true" />
                 }
+                
                 <ValidationSummary />
             </MudStack>
         </DialogContent>
@@ -42,7 +48,15 @@
     [CascadingParameter]
     private IMudDialogInstance MudDialog { get; set; } = null!;
 
+    [Parameter]
+    public bool ForManager { get; set; } = false;
+
     private readonly EmployeeFormModel model = new();
+
+    protected override void OnParametersSet()
+    {
+        if (ForManager) model.Type = EmployeeType.Manager;
+    }
 
     private void CreateEmployee() => MudDialog.Close(DialogResult.Ok(CreateEmployeeInstance()));
 
