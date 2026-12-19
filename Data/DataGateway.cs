@@ -3,14 +3,21 @@ namespace SupermarketSystem.Data;
 using SupermarketSystem.Entities;
 using SupermarketSystem.DTOs;
 using SupermarketSystem.Auth;
+using SupermarketSystem.Repositories;
 
 // All DB operations are done through here
-
 public class DataGateway : IDataGateway
 {
-    public Task<bool> ApplyDiscountInBranch(int branchId, int discountId)
+    private readonly BackendRepository _repo;
+
+    public DataGateway(BackendRepository repo)
     {
-        throw new NotImplementedException();
+        _repo = repo;
+    }
+
+    public async Task<bool> ApplyDiscountInBranch(int branchId, int discountId)
+    {
+        return await _repo.ApplyDiscountInBranchAsync(branchId, discountId) > 0;
     }
 
     public Task<bool> AssignBonus(Bonus bonus)
@@ -20,7 +27,11 @@ public class DataGateway : IDataGateway
 
     public Task<bool> CreateDiscount(DiscountCreationRequest request, out int discountId)
     {
-        throw new NotImplementedException();
+       
+        discountId = 0;
+        int rows = _repo.CreateDiscountForBranchAsync(request.BranchId, (double)request.Amount, discountId)
+                        .GetAwaiter().GetResult();
+        return Task.FromResult(rows > 0);
     }
 
     public Task<bool> CreateEmployee(AssignedEmployeeCreationRequest request)
@@ -33,19 +44,19 @@ public class DataGateway : IDataGateway
         throw new NotImplementedException();
     }
 
-    public Task<bool> CreateInternalStockRequest(StockRequestCreationRequest request)
+    public async Task<bool> CreateInternalStockRequest(StockRequestCreationRequest request)
     {
-        throw new NotImplementedException();
+        return await _repo.CreateInternalStockRequestAsync(request.Destination, request.Id) > 0;
     }
 
-    public Task<bool> DeleteCustomer(int customerId)
+    public async Task<bool> DeleteCustomer(int customerId)
     {
-        throw new NotImplementedException();
+        return await _repo.DeleteCustomerAsync(customerId) > 0;
     }
 
-    public Task<bool> DeleteEmployee(int employeeId)
+    public async Task<bool> DeleteEmployee(int employeeId)
     {
-        throw new NotImplementedException();
+        return await _repo.DeleteEmployeeAsync(employeeId) > 0;
     }
 
     public Task<IReadOnlyList<DiscountSummary>> DiscountSummariesForBranch(int branchId)
@@ -53,19 +64,21 @@ public class DataGateway : IDataGateway
         throw new NotImplementedException();
     }
 
-    public Task<Branch?> GetBranch(int branchId)
+    public async Task<Branch?> GetBranch(int branchId)
     {
-        throw new NotImplementedException();
+        return await _repo.GetBranchAsync(branchId);
     }
 
-    public Task<BranchOverview> GetBranchOverview(int branchId)
+    public async Task<BranchOverview> GetBranchOverview(int branchId)
     {
-        throw new NotImplementedException();
+        return await _repo.GetBranchOverviewAsync(branchId)
+            ?? throw new KeyNotFoundException($"Branch {branchId} overview not found.");
     }
 
-    public Task<Customer> GetCustomer(int customerId)
+    public async Task<Customer> GetCustomer(int customerId)
     {
-        throw new NotImplementedException();
+        return await _repo.GetCustomerAsync(customerId)
+            ?? throw new KeyNotFoundException($"Customer {customerId} not found.");
     }
 
     public Task<string> GetCustomerPasswordHash(int customerId)
@@ -88,49 +101,67 @@ public class DataGateway : IDataGateway
         throw new NotImplementedException();
     }
 
-    public Task<IReadOnlyList<EmployeeAndBonus>> GetEmployeesAndBonuses(EmploymentLocationId locationId)
+    public async Task<IReadOnlyList<EmployeeAndBonus>> GetEmployeesAndBonuses(EmploymentLocationId locationId)
     {
-        throw new NotImplementedException();
+        int? branchId = locationId.Type == EmploymentLocationType.Branch ? locationId.Id : null;
+        int? warehouseId = locationId.Type == EmploymentLocationType.Warehouse ? locationId.Id : null;
+        return await _repo.GetEmployeesAndBonusesAsync(branchId, warehouseId);
     }
 
-    public Task<IReadOnlyList<QuantisedItem>> GetInventoryOfBranch(int branchId)
+    public async Task<IReadOnlyList<QuantisedItem>> GetInventoryOfBranch(int branchId)
     {
-        throw new NotImplementedException();
+        var rows = await _repo.GetItemsQuantityBranchAsync(branchId);
+        return rows.Select(r => new QuantisedItem(
+            new Item((int)r.itemID, (decimal)r.price, (string)r.name),
+            (int)r.quantity)).ToList();
     }
 
-    public Task<IReadOnlyList<QuantisedItem>> GetInventoryOfWarehouse(int warehouseId)
+    public async Task<IReadOnlyList<QuantisedItem>> GetInventoryOfWarehouse(int warehouseId)
     {
-        throw new NotImplementedException();
+        var rows = await _repo.GetItemsQuantityWarehouseAsync(warehouseId);
+        return rows.Select(r => new QuantisedItem(
+            new Item((int)r.itemID, (decimal)r.price, (string)r.name),
+            (int)r.quantity)).ToList();
     }
 
-    public Task<IReadOnlyList<Item>> GetItemCatalog()
+    public async Task<IReadOnlyList<Item>> GetItemCatalog()
     {
-        throw new NotImplementedException();
+        return (await _repo.GetItemsAsync()).ToList();
     }
 
-    public Task<IReadOnlyList<QuantisedItem>> GetItemsInReceipt(int receiptId)
+    public async Task<IReadOnlyList<QuantisedItem>> GetItemsInReceipt(int receiptId)
     {
-        throw new NotImplementedException();
+        return await _repo.GetItemsInReceiptAsync(receiptId);
     }
 
-    public Task<decimal> GetMonthlyPayroll(EmploymentLocationId locationId)
+    public async Task<decimal> GetMonthlyPayroll(EmploymentLocationId locationId)
     {
-        throw new NotImplementedException();
+        return await _repo.GetMonthlyPayrollAsync(locationId);
     }
 
-    public Task<IReadOnlyList<Receipt>> GetOnlinePurchasesBranch(int branchId)
+    public async Task<IReadOnlyList<Receipt>> GetOnlinePurchasesBranch(int branchId)
     {
-        throw new NotImplementedException();
+        var rows = await _repo.GetOnlinePurchasesBranchAsync(branchId);
+        return rows.Cast<Receipt>().ToArray();
     }
 
-    public Task<IReadOnlyList<Receipt>> GetOnSitePurchasesBranch(int branchId)
+    public async Task<IReadOnlyList<Receipt>> GetOnSitePurchasesBranch(int branchId)
     {
-        throw new NotImplementedException();
+        var rows = await _repo.GetOnSitePurchasesBranchAsync(branchId);
+        return rows.Cast<Receipt>().ToArray();
     }
 
-    public Task<User?> GetUserByName(string username)
+    public async Task<User?> GetUserByName(string username)
     {
-        throw new NotImplementedException();
+        string? userType = await _repo.GetUserTypeAsync(username);
+        if (userType is null)
+            return null;
+
+        return new User
+        {
+            Username = username,
+            UserType = userType
+        };
     }
 
     public Task<Warehouse?> GetWarehouse(int warehouseId)
@@ -138,9 +169,10 @@ public class DataGateway : IDataGateway
         throw new NotImplementedException();
     }
 
-    public Task<WarehouseOverview> GetWarehouseOverview(int warehouseId)
+    public async Task<WarehouseOverview> GetWarehouseOverview(int warehouseId)
     {
-        throw new NotImplementedException();
+        return await _repo.GetWarehouseOverviewAsync(warehouseId)
+            ?? throw new KeyNotFoundException($"Warehouse {warehouseId} overview not found.");
     }
 
     public Task<bool> SetCustomerPassword(int customerId, string passwordHash)
@@ -153,9 +185,9 @@ public class DataGateway : IDataGateway
         throw new NotImplementedException();
     }
 
-    public Task<bool> UnapplyDiscountInBranch(int branchId, int discountId)
+    public async Task<bool> UnapplyDiscountInBranch(int branchId, int discountId)
     {
-        throw new NotImplementedException();
+        return await _repo.UnapplyDiscountInBranchAsync(branchId, discountId) > 0;
     }
 
     public Task<bool> UpdateDiscount(int discountId, DiscountCreationRequest request, out int newDiscountId)

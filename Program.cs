@@ -5,6 +5,8 @@ using SupermarketSystem.Components;
 using SupermarketSystem.Services;
 using SupermarketSystem.Auth;
 using Microsoft.AspNetCore.Identity;
+using SupermarketSystem.Connection;
+using SupermarketSystem.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +16,9 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddMudServices();
 
-builder.Services.AddSingleton<IDataGateway, MockDataGateway>();
+builder.Services.AddSingleton<DatabaseConnection>();
+builder.Services.AddScoped<BackendRepository>();
+builder.Services.AddScoped<IDataGateway, DataGateway>();
 
 builder.Services.AddIdentityCore<User>()
     .AddUserStore<UserStore>()

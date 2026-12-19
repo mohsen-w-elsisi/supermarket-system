@@ -12,7 +12,7 @@ public record ReceiptWithCustomer(
     DateTime Date,
     decimal Total,
     int BranchId,
-    int CustomerId
+    int? CustomerId
 ) : Receipt(Id, Date, Total, BranchId);
 
 public record OnlineOrder(
@@ -22,7 +22,7 @@ public record OnlineOrder(
     int BranchId,
     OnlineOrderStatus Status,
     int CustomerId,
-    int DeliveryManId,
+    int? DeliveryManId,
     int PaymentMethodId
 ) : Receipt(Id, Date, Total, BranchId);
 
